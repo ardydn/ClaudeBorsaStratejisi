@@ -23,7 +23,7 @@ def secilen(egitim):
     return np.argsort(-s)
 
 
-def ad(i):
+def tanim(i):
     g, pz, hd, st, sr = kombi[i]
     return f"RSI{g[0]} | hacim: {g[1]} | trend: {g[2]} | haber: {g[3]} | endeks: {pz} | hedef: {hd} | stop: {st} | süre: {sr}"
 
@@ -57,7 +57,7 @@ for n, v in (("seçilen", zincir), ("ilk 50 medyan", zincir50), ("XU100", [XU[y]
 for et, m in (("2012-23 ile seçilen", YIL <= 2023), ("tüm veriyle seçilen", YIL <= 2026)):
     s = secilen(m)
     i = s[0]
-    print(f"\n== {et} ==\n{ad(i)}")
+    print(f"\n== {et} ==\n{tanim(i)}")
     for a, b in ((2012, 2023), (2024, 2026)):
         c_, d_ = donem(i, a, b)
         print(f"  {a}-{b}: yıllık %{100 * c_:.0f}, düşüş %{100 * d_:.0f}")
@@ -84,7 +84,7 @@ def egri_(k):
 
 s = secilen(YIL <= 2023)
 rsi30 = next(i for i in s if kombi[i][0][0] == 30)
-print("\n== 2012-23 ile seçilen en iyi RSI30 ==\n" + ad(rsi30))
+print("\n== 2012-23 ile seçilen en iyi RSI30 ==\n" + tanim(rsi30))
 print("  yıllar:", {int(y): int(round(100 * v)) for y, v in zip(YIL, Y[rsi30])})
 print(f"  işlem {B[rsi30, 0]:.0f}, kazanan %{100 * B[rsi30, 1] / B[rsi30, 0]:.0f}, en kötü %{100 * B[rsi30, 2]:.0f}")
 for et, k in (("RSI25 aday", kombi[s[0]]), ("RSI30 aday", kombi[rsi30])):
