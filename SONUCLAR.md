@@ -25,3 +25,7 @@ Taban kilidinde satılamaz, tavan kilidinde alınamaz.
 
 ## Tekrar çalıştırma
 python tarama.py && python ara.py 1 && python sec.py && python dogrula.py
+
+## Boştaki nakit (B, yaklaşık hesap)
+B'de sermaye ortalama %55 yatırımda. Boş kısım yıllık net %35 / %40 / %45 faiz alırsa 2024-26 yıllık: %57 / %59 / %62.
+Faiz oranı varsayımdır; yıl yıl gerçek oranlarla henüz hesaplanmadı. 2026 tek başına %27-32 (mevduatın altında).
