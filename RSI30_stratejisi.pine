@@ -1,0 +1,37 @@
+//@version=6
+strategy("RSI30 Hacim Onaylı (Günlük)", shorttitle = "RSI30", overlay = true, initial_capital = 100000, default_qty_type = strategy.percent_of_equity, default_qty_value = 100, commission_value = 0, process_orders_on_close = true, pyramiding = 0)
+
+// ── Ayarlar ──
+baslangic = input.time(timestamp("2024-01-01T00:00:00+03:00"), "Test başlangıcı")
+tpKat = input.float(2.0, "Kâr al (ATR)", step = 0.5, minval = 0.5)
+slKat = input.float(3.0, "Zarar kes (ATR)", step = 0.5, minval = 0.5)
+
+// ── Sinyal ──
+rsi = ta.rsi(close, 14)
+atr = ta.atr(14)
+al = ta.crossover(rsi, 30) and close >= open and volume > ta.sma(volume, 20)
+
+// ── İşlem ──
+var float alis = na
+var float hedef = na
+var float stop = na
+
+if strategy.position_size > 0
+    strategy.exit("Kar al", "AL", limit = hedef, comment = "Kâr al")
+    if close <= stop
+        strategy.close("AL", comment = "Zarar kes")
+else if al and time >= baslangic
+    alis := close
+    hedef := close + tpKat * atr
+    stop := close - slKat * atr
+    strategy.entry("AL", strategy.long, comment = "AL")
+    strategy.exit("Kar al", "AL", limit = hedef, comment = "Kâr al")
+
+// ── Görünüm ──
+poz = strategy.position_size > 0
+plot(poz ? alis : na, "Alış", color.gray, style = plot.style_linebr)
+plot(poz ? hedef : na, "Kâr al", color.green, 2, plot.style_linebr)
+plot(poz ? stop : na, "Zarar kes (kapanış)", color.red, 2, plot.style_linebr)
+plotshape(al, "Sinyal", shape.triangleup, location.belowbar, color.lime, size = size.tiny)
+
+alertcondition(al, "RSI30 alış sinyali", "RSI30: {{ticker}} alış sinyali")
