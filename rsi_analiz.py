@@ -12,13 +12,13 @@ lg = np.log1p(np.maximum(Y, -0.99))
 XU = dict(zip(range(2016, 2027), [8.9, 47.6, -20.9, 25.4, 29.1, 25.8, 196.6, 35.6, 31.6, 14.6, -1]))
 
 
-def puan(egitim):
+def skorla(egitim):
     g = lg[:, egitim].mean(axis=1)
     return g / np.maximum(-D[:, egitim].min(axis=1), 0.15)
 
 
 def secilen(egitim):
-    s = puan(egitim)
+    s = skorla(egitim)
     s[B[:, 0] < 8 * egitim.sum()] = -1e9  # yılda en az ~8 işlem
     return np.argsort(-s)
 
