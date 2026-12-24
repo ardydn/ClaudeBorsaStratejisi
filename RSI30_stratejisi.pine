@@ -32,6 +32,26 @@ poz = strategy.position_size > 0
 plot(poz ? alis : na, "Alış", color.gray, style = plot.style_linebr)
 plot(poz ? hedef : na, "Kâr al", color.green, 2, plot.style_linebr)
 plot(poz ? stop : na, "Zarar kes (kapanış)", color.red, 2, plot.style_linebr)
-plotshape(al, "Sinyal", shape.triangleup, location.belowbar, color.lime, size = size.tiny)
+plotshape(al, "Sinyal", shape.labelup, location.belowbar, color.green, text = "AL", textcolor = color.white, size = size.small)
+
+// ── Durum tablosu (her zaman görünür) ──
+var int sinyalSayisi = 0
+var int sonSinyal = na
+if al
+    sinyalSayisi += 1
+    sonSinyal := time
+
+satir(table t, int i, string ad, string deger) =>
+    table.cell(t, 0, i, ad, text_color = color.white, bgcolor = color.new(color.black, 20), text_halign = text.align_left)
+    table.cell(t, 1, i, deger, text_color = color.white, bgcolor = color.new(color.blue, 40))
+
+var table t = table.new(position.top_right, 2, 6, border_width = 1)
+if barstate.islast
+    satir(t, 0, "RSI", str.tostring(rsi, "#.#"))
+    satir(t, 1, "Toplam sinyal", str.tostring(sinyalSayisi))
+    satir(t, 2, "Son sinyal", na(sonSinyal) ? "yok" : str.format_time(sonSinyal, "dd.MM.yyyy", syminfo.timezone))
+    satir(t, 3, "Durum", strategy.position_size > 0 ? "Pozisyonda" : "Bekliyor")
+    satir(t, 4, "Kâr al", strategy.position_size > 0 ? str.tostring(hedef, format.mintick) : "-")
+    satir(t, 5, "Zarar kes", strategy.position_size > 0 ? str.tostring(stop, format.mintick) : "-")
 
 alertcondition(al, "RSI30 alış sinyali", "RSI30: {{ticker}} alış sinyali")
