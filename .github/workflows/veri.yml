@@ -1,4 +1,5 @@
 name: Veri indir
+# indirme tetikleme: 2026-12-24
 on:
   workflow_dispatch:
   push:
