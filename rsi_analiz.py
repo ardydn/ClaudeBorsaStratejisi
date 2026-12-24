@@ -71,6 +71,7 @@ print("\n== Temel (M2'siz, senin çıkışın) ==", [f"{100 * donem(i, a, b)[0]:
 
 # Sabit adayların dönem boyu düşüşü ve boştaki nakde faiz
 from rsi_opt import *
+YIL = np.array(YIL)
 
 FIY = tuple(np.ascontiguousarray(a) for a in (c, cf, o, h, L_, atr, taban, tavan, ust, orta))
 
