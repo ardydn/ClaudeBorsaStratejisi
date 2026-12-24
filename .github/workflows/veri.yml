@@ -1,0 +1,27 @@
+name: Veri indir
+on:
+  workflow_dispatch:
+  push:
+    paths: ["veri_indir.py", ".github/workflows/veri.yml"]
+permissions:
+  contents: write
+jobs:
+  indir:
+    # TradingView verisi herkese açık repoya yazılmasın
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install borsapy==0.6.0 pandas pyarrow openpyxl
+      - run: mkdir -p data && python veri_indir.py
+      - name: Veriyi kaydet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data
+          git commit -m "Günlük veri güncellendi" || exit 0
+          git push
