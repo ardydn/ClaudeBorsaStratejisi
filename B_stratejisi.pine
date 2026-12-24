@@ -1,41 +1,95 @@
 //@version=6
-strategy("B - SMA 5/20 (BIST günlük)", overlay = true, initial_capital = 100000,
-     default_qty_type = strategy.percent_of_equity, default_qty_value = 100,
-     commission_value = 0, process_orders_on_close = true, pyramiding = 0)
+strategy("B Stratejisi", shorttitle = "B", overlay = true, initial_capital = 100000, default_qty_type = strategy.percent_of_equity, default_qty_value = 100, commission_value = 0, process_orders_on_close = true, pyramiding = 0)
 
+// ── Ayarlar ──
 baslangic = input.time(timestamp("2024-01-01T00:00:00+03:00"), "Test başlangıcı")
+goster510 = input.bool(true, "SMA 5 / 10 / 20 göster", group = "Görünüm")
+gosterUzun = input.bool(false, "SMA 100 / 200 göster (mumları sıkıştırabilir)", group = "Görünüm")
+gosterSeviye = input.bool(true, "Pozisyondayken satış seviyeleri", group = "Görünüm")
+gosterTablo = input.bool(true, "Kontrol tablosu", group = "Görünüm")
 
+// ── Hesaplar ──
 s5 = ta.sma(close, 5)
 s10 = ta.sma(close, 10)
 s20 = ta.sma(close, 20)
 s100 = ta.sma(close, 100)
 s200 = ta.sma(close, 200)
 atr = ta.atr(14)
+getiri60 = (close / close[60] - 1) * 100
 [xu, xuOrt] = request.security("BIST:XU100", "D", [close, ta.sma(close, 50)])
 
-endeksAcik = xu > xuOrt
-al = ta.crossover(s5, s20) and close > close[1] and close > s200 and s100 > s100[20] and endeksAcik
+k1 = xu > xuOrt
+k2 = ta.crossover(s5, s20)
+k3 = close > close[1]
+k4 = close > s200
+k5 = s100 > s100[20]
+al = k1 and k2 and k3 and k4 and k5
 
+// ── Pozisyon ──
 var float alis = na
 var float atrAlis = na
 var float tepe = na
+bool yeniAlis = false
 
 if strategy.position_size > 0
     tepe := math.max(tepe, close)
-    strategy.exit("Kar al", "AL", limit = alis + 6 * atrAlis)
-    if close < s10 or close <= alis - 1.5 * atrAlis or close <= tepe - 3 * atr
-        strategy.close("AL", comment = "Sat")
+    strategy.exit("Kar al", "AL", limit = alis + 6 * atrAlis, comment = "Kâr al")
+    string neden = ""
+    if close < s10
+        neden := "SMA10"
+    if close <= tepe - 3 * atr
+        neden := "İz süren"
+    if close <= alis - 1.5 * atrAlis
+        neden := "Zarar kes"
+    if neden != ""
+        strategy.close("AL", comment = neden)
 else if al and time >= baslangic
+    yeniAlis := true
     alis := close
     atrAlis := atr
     tepe := close
-    strategy.entry("AL", strategy.long)
-    strategy.exit("Kar al", "AL", limit = alis + 6 * atrAlis)
+    strategy.entry("AL", strategy.long, comment = "AL")
+    strategy.exit("Kar al", "AL", limit = alis + 6 * atrAlis, comment = "Kâr al")
 
-plot(s5, "SMA5", color.aqua)
-plot(s10, "SMA10", color.orange)
-plot(s20, "SMA20", color.fuchsia)
-plot(s200, "SMA200", color.gray)
-plot(strategy.position_size > 0 ? alis - 1.5 * atrAlis : na, "Zarar kes", color.red, style = plot.style_linebr)
-plot(strategy.position_size > 0 ? alis + 6 * atrAlis : na, "Kar al", color.green, style = plot.style_linebr)
-bgcolor(endeksAcik ? na : color.new(color.red, 92), title = "Endeks filtresi kapalı")
+// ── Çizimler ──
+poz = strategy.position_size > 0 and gosterSeviye
+plot(goster510 ? s5 : na, "SMA5", color.aqua)
+plot(goster510 ? s10 : na, "SMA10", color.orange)
+plot(goster510 ? s20 : na, "SMA20", color.fuchsia)
+plot(gosterUzun ? s100 : na, "SMA100", color.yellow)
+plot(gosterUzun ? s200 : na, "SMA200", color.gray)
+plot(poz ? alis : na, "Alış", color.gray, style = plot.style_linebr)
+plot(poz ? math.max(alis - 1.5 * atrAlis, tepe - 3 * atr) : na, "Zarar durdurma", color.red, style = plot.style_linebr)
+plot(poz ? alis + 6 * atrAlis : na, "Kâr al", color.green, style = plot.style_linebr)
+
+// ── Kontrol tablosu (son mum) ──
+satir(table t, int i, string ad, string deger, color renk) =>
+    table.cell(t, 0, i, ad, text_color = color.white, bgcolor = color.new(color.black, 20), text_size = size.small, text_halign = text.align_left)
+    table.cell(t, 1, i, deger, text_color = color.white, bgcolor = renk, text_size = size.small)
+
+durum(bool k) =>
+    k ? "EVET" : "HAYIR"
+
+renk(bool k) =>
+    k ? color.new(color.green, 30) : color.new(color.red, 30)
+
+var table t = table.new(position.top_right, 2, 11, border_width = 1)
+if barstate.islast and gosterTablo
+    notr = color.new(color.gray, 30)
+    satir(t, 0, "XU100 > SMA50", durum(k1), renk(k1))
+    satir(t, 1, "SMA5, SMA20'yi kesti", durum(k2), renk(k2))
+    satir(t, 2, "Gün yükselişte", durum(k3), renk(k3))
+    satir(t, 3, "Fiyat > SMA200", durum(k4), renk(k4))
+    satir(t, 4, "SMA100 yükseliyor", durum(k5), renk(k5))
+    satir(t, 5, "SİNYAL", al ? "AL" : "YOK", renk(al))
+    satir(t, 6, "60 günlük getiri", str.tostring(getiri60, "#.#") + "%", notr)
+    if strategy.position_size > 0 or yeniAlis
+        satir(t, 7, "Alış", str.tostring(alis, format.mintick), notr)
+        satir(t, 8, "Zarar durdurma", str.tostring(math.max(alis - 1.5 * atrAlis, tepe - 3 * atr), format.mintick), notr)
+        satir(t, 9, "Kâr al", str.tostring(alis + 6 * atrAlis, format.mintick), notr)
+        satir(t, 10, "SMA10 (altı = sat)", str.tostring(s10, format.mintick), notr)
+    else
+        for i = 7 to 10
+            table.clear(t, 0, i, 1, i)
+
+alertcondition(al, "B alış sinyali", "B: {{ticker}} alış koşulları sağlandı")
