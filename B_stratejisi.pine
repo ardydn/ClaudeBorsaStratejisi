@@ -1,0 +1,41 @@
+//@version=6
+strategy("B - SMA 5/20 (BIST günlük)", overlay = true, initial_capital = 100000,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 100,
+     commission_value = 0, process_orders_on_close = true, pyramiding = 0)
+
+baslangic = input.time(timestamp("2024-01-01T00:00:00+03:00"), "Test başlangıcı")
+
+s5 = ta.sma(close, 5)
+s10 = ta.sma(close, 10)
+s20 = ta.sma(close, 20)
+s100 = ta.sma(close, 100)
+s200 = ta.sma(close, 200)
+atr = ta.atr(14)
+[xu, xuOrt] = request.security("BIST:XU100", "D", [close, ta.sma(close, 50)])
+
+endeksAcik = xu > xuOrt
+al = ta.crossover(s5, s20) and close > close[1] and close > s200 and s100 > s100[20] and endeksAcik
+
+var float alis = na
+var float atrAlis = na
+var float tepe = na
+
+if strategy.position_size > 0
+    tepe := math.max(tepe, close)
+    strategy.exit("Kar al", "AL", limit = alis + 6 * atrAlis)
+    if close < s10 or close <= alis - 1.5 * atrAlis or close <= tepe - 3 * atr
+        strategy.close("AL", comment = "Sat")
+else if al and time >= baslangic
+    alis := close
+    atrAlis := atr
+    tepe := close
+    strategy.entry("AL", strategy.long)
+    strategy.exit("Kar al", "AL", limit = alis + 6 * atrAlis)
+
+plot(s5, "SMA5", color.aqua)
+plot(s10, "SMA10", color.orange)
+plot(s20, "SMA20", color.fuchsia)
+plot(s200, "SMA200", color.gray)
+plot(strategy.position_size > 0 ? alis - 1.5 * atrAlis : na, "Zarar kes", color.red, style = plot.style_linebr)
+plot(strategy.position_size > 0 ? alis + 6 * atrAlis : na, "Kar al", color.green, style = plot.style_linebr)
+bgcolor(endeksAcik ? na : color.new(color.red, 92), title = "Endeks filtresi kapalı")
