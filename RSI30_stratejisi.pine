@@ -2,14 +2,18 @@
 indicator("RSI30 Hacim Onaylı (Günlük)", shorttitle = "RSI30", overlay = true, max_labels_count = 500)
 
 // ── Ayarlar ──
-baslangic = input.time(timestamp("2024-01-01T00:00:00+03:00"), "Test başlangıcı")
+baslangic = input.time(timestamp("2000-01-01T00:00:00+03:00"), "Test başlangıcı")
 tpKat = input.float(2.0, "Kâr al (ATR)", step = 0.5, minval = 0.5)
 slKat = input.float(3.0, "Zarar kes (ATR)", step = 0.5, minval = 0.5)
 
 // ── Sinyal ──
 rsi = ta.rsi(close, 14)
 atr = ta.atr(14)
-al = ta.crossover(rsi, 30) and close >= open and volume > ta.sma(volume, 20)
+yesilSart = input.bool(false, "Mum yeşil olsun")
+oncekiMum = input.bool(true, "Hacim şartı önceki mumda sağlansa da olur")
+hacimUstu = volume > ta.sma(volume, 20)
+hacimOk = hacimUstu or (oncekiMum and hacimUstu[1])
+al = ta.crossover(rsi, 30) and hacimOk and (not yesilSart or close >= open)
 
 // ── Pozisyon takibi ──
 var bool pozda = false
@@ -59,7 +63,7 @@ else if al and time >= baslangic
 plot(pozda ? alis : na, "Alış", color.gray, style = plot.style_linebr)
 plot(pozda ? hedef : na, "Kâr al", color.green, 2, plot.style_linebr)
 plot(pozda ? stop : na, "Zarar kes (kapanış)", color.red, 2, plot.style_linebr)
-plotshape(al and not yeniAlis, "Alınmayan sinyal", shape.triangleup, location.belowbar, color.gray, size = size.tiny)
+plotshape(al and not yeniAlis, "Alınmayan sinyal", shape.labelup, location.belowbar, color.gray, text = "sinyal", textcolor = color.white, size = size.tiny)
 
 bgcolor(al ? color.new(color.green, 70) : na, title = "Sinyal şeridi")
 bgcolor(yeniSatis ? color.new(color.red, 70) : na, title = "Satış şeridi")
