@@ -20,22 +20,27 @@ slTip = input.string("Yüzde", "Tip", options = ["Yüzde", "ATR", "Yok"], group 
 slYuzde = input.float(5.0, "Yüzde", step = 0.5, minval = 0.5, group = gZ)
 slKat = input.float(3.0, "ATR çarpanı", step = 0.5, minval = 0.5, group = gZ)
 
-gE = "Garip grafik eleme"
-ele = input.bool(true, "Garip grafikte sinyal verme", group = gE)
-minHacim = input.float(20, "En az günlük TL hacmi (milyon, 60 gün medyanı)", step = 5, minval = 0, group = gE)
-minDolasim = input.float(7, "En az fiilî dolaşım (%)", step = 1, minval = 0, group = gE)
+gE = "Elenen hisseler"
+haricListe = input.string("QNBTR,QNBFK,KENT,KLNMA,ISBTR", "Sinyal verilmeyecek hisseler", group = gE)
+
+gF = "Giriş filtresi (test edilen)"
+endeksFiltre = input.bool(true, "XU100 son 20 günde düşmüş olsun", group = gF)
+endeksEsik = input.float(-1.3, "XU100 20 günlük değişim en fazla (%)", step = 0.5, group = gF)
+mumFiltre = input.bool(true, "Kapanış mumun alt yarısında olsun", group = gF)
+mumEsik = input.float(0.48, "Mumda kapanış yeri en fazla (0 = dip, 1 = tepe)", step = 0.05, minval = 0, maxval = 1, group = gF)
 
 // ── Sinyal ──  (ta.* fonksiyonları her mumda hesaplansın diye ayrı satırlarda)
 rsi = ta.rsi(close, rsiUz)
 atr = ta.atr(14)
 va = ta.sma(volume, vaUz)
-tlHacim = ta.median(close * volume, 60)[1] / 1000000
 bbUst = ta.sma(close, 20)[1] + 2 * ta.stdev(close, 20)[1]
 yukariKes = ta.crossover(rsi, rsiSev)
 asagiKes = ta.crossunder(rsi, rsiCikSev)
-dolasim = 100.0 * syminfo.shares_outstanding_float / syminfo.shares_outstanding_total
-garip = tlHacim < minHacim or dolasim < minDolasim
-al = yukariKes and volume > va * vaKat and not (ele and garip)
+endeks20 = request.security("BIST:XU100", "D", (close / close[20] - 1) * 100)
+mumYeri = high > low ? (close - low) / (high - low) : na
+haric = array.includes(str.split(haricListe, ","), syminfo.ticker)
+temelSinyal = yukariKes and volume > va * vaKat and not haric
+al = temelSinyal and (not endeksFiltre or endeks20 <= endeksEsik) and (not mumFiltre or mumYeri <= mumEsik)
 
 // ── Pozisyon takibi ──
 var bool pozda = false
@@ -118,6 +123,6 @@ if barstate.islast
     satir(t, 7, "Bileşik getiri", str.tostring((kasa - 1) * 100, "#.#") + "%")
     satir(t, 8, "Toplam sinyal", str.tostring(sinyalSayisi))
     satir(t, 9, "Son sinyal", na(sonSinyal) ? "yok" : str.format_time(sonSinyal, "dd.MM.yyyy", syminfo.timezone))
-    satir(t, 10, "Grafik", garip ? "garip (elenir)" : "uygun")
+    satir(t, 10, "XU100 20 gün", str.tostring(endeks20, "#.#") + "%" + (haric ? " | hisse elenmiş" : ""))
 
 alertcondition(al, "RSI30 alış sinyali", "RSI30: {{ticker}} alış sinyali")
