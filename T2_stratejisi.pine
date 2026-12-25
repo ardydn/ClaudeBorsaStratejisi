@@ -1,0 +1,88 @@
+//@version=6
+indicator("T2: SMA5/20 + Hacim + Endeks (Günlük)", shorttitle = "T2", overlay = true, max_labels_count = 500)
+
+// ── Ayarlar ──
+baslangic = input.time(timestamp("2020-01-01T00:00:00+03:00"), "Test başlangıcı")
+hizli = input.int(5, "Hızlı ortalama", minval = 1)
+yavas = input.int(20, "Yavaş ortalama", minval = 2)
+endeksFiltre = input.bool(true, "XU100 SMA50 üstünde olsun")
+tpKat = input.float(3.0, "Kâr al (ATR)", step = 0.5, minval = 0.5)
+slKat = input.float(1.5, "Zarar kes, kapanışta (ATR)", step = 0.5, minval = 0.5)
+maxGun = input.int(20, "En fazla tutma (işlem günü)", minval = 1)
+haricListe = input.string("QNBTR,QNBFK,KENT,KLNMA,ISBTR", "Sinyal verilmeyecek hisseler")
+
+// ── Sinyal ──  (ta.* her mumda hesaplansın diye ayrı satırlarda)
+sHizli = ta.sma(close, hizli)
+sYavas = ta.sma(close, yavas)
+va = ta.sma(volume, 20)
+atr = ta.atr(14)
+kesisim = ta.crossover(sHizli, sYavas)
+endeksUstte = request.security("BIST:XU100", "D", close > ta.sma(close, 50))
+guc = (close / close[120] - 1) * 100
+haric = array.includes(str.split(haricListe, ","), syminfo.ticker)
+al = kesisim and volume > va and not haric and (not endeksFiltre or endeksUstte)
+
+// ── Pozisyon takibi ──
+var bool pozda = false
+var float alis = na
+var float hedef = na
+var float stop = na
+var int girisBar = na
+var int islem = 0
+var int kazanan = 0
+var float kasa = 1.0
+bool yeniSatis = false
+
+if pozda
+    if bar_index > girisBar
+        float satis = na
+        string neden = ""
+        if high >= hedef
+            satis := math.max(open, hedef)
+            neden := "KÂR"
+        else if close <= stop
+            satis := close
+            neden := "STOP"
+        else if bar_index - girisBar >= maxGun
+            satis := close
+            neden := "SÜRE"
+        if not na(satis)
+            float getiri = satis / alis - 1
+            islem += 1
+            kazanan += getiri > 0 ? 1 : 0
+            kasa *= 1 + getiri
+            pozda := false
+            yeniSatis := true
+            label.new(bar_index, high, neden + " " + str.tostring(getiri * 100, "#.#") + "%", style = label.style_label_down, color = getiri > 0 ? color.teal : color.red, textcolor = color.white, size = size.small)
+else if al and time >= baslangic
+    pozda := true
+    alis := close
+    hedef := close + tpKat * atr
+    stop := close - slKat * atr
+    girisBar := bar_index
+    label.new(bar_index, low, "AL", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
+
+// ── Görünüm ──
+plot(sHizli, "Hızlı ortalama", color.orange)
+plot(sYavas, "Yavaş ortalama", color.blue)
+plot(pozda ? hedef : na, "Kâr al", color.green, 2, plot.style_linebr)
+plot(pozda ? stop : na, "Zarar kes (kapanış)", color.red, 2, plot.style_linebr)
+bgcolor(al ? color.new(color.green, 70) : na, title = "Sinyal şeridi")
+bgcolor(yeniSatis ? color.new(color.red, 70) : na, title = "Satış şeridi")
+
+satir(table t, int i, string ad, string deger) =>
+    table.cell(t, 0, i, ad, text_color = color.white, bgcolor = color.new(color.black, 20), text_halign = text.align_left)
+    table.cell(t, 1, i, deger, text_color = color.white, bgcolor = color.new(color.blue, 40))
+
+var table t = table.new(position.top_right, 2, 8, border_width = 1)
+if barstate.islast
+    satir(t, 0, "Güç (120 gün)", str.tostring(guc, "#.#") + "%")
+    satir(t, 1, "XU100", endeksUstte ? "SMA50 üstünde" : "SMA50 altında")
+    satir(t, 2, "Durum", pozda ? "Pozisyonda (" + str.tostring(bar_index - girisBar) + " gün)" : "Bekliyor")
+    satir(t, 3, "Kâr al", pozda ? str.tostring(hedef, format.mintick) : "-")
+    satir(t, 4, "Zarar kes", pozda ? str.tostring(stop, format.mintick) : "-")
+    satir(t, 5, "Kapanan işlem", str.tostring(islem))
+    satir(t, 6, "Kazanan", islem > 0 ? str.tostring(100.0 * kazanan / islem, "#") + "%" : "-")
+    satir(t, 7, "Bileşik getiri", str.tostring((kasa - 1) * 100, "#.#") + "%")
+
+alertcondition(al, "T2 alış sinyali", "T2: {{ticker}} alış sinyali")
