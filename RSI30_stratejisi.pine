@@ -1,5 +1,5 @@
 //@version=6
-strategy("RSI30 Hacim Onaylı (Günlük)", shorttitle = "RSI30", overlay = true, initial_capital = 100000, default_qty_type = strategy.percent_of_equity, default_qty_value = 100, commission_value = 0, process_orders_on_close = true, pyramiding = 0)
+indicator("RSI30 Hacim Onaylı (Günlük)", shorttitle = "RSI30", overlay = true, max_labels_count = 500)
 
 // ── Ayarlar ──
 baslangic = input.time(timestamp("2024-01-01T00:00:00+03:00"), "Test başlangıcı")
@@ -11,47 +11,63 @@ rsi = ta.rsi(close, 14)
 atr = ta.atr(14)
 al = ta.crossover(rsi, 30) and close >= open and volume > ta.sma(volume, 20)
 
-// ── İşlem ──
+// ── Pozisyon takibi ──
+var bool pozda = false
 var float alis = na
 var float hedef = na
 var float stop = na
+var int girisBar = na
+var int islem = 0
+var int kazanan = 0
+var float kasa = 1.0
+bool yeniAlis = false
 
-if strategy.position_size > 0
-    strategy.exit("Kar al", "AL", limit = hedef, comment = "Kâr al")
-    if close <= stop
-        strategy.close("AL", comment = "Zarar kes")
+if pozda
+    if bar_index > girisBar
+        float satis = na
+        string neden = ""
+        if high >= hedef
+            satis := math.max(open, hedef)
+            neden := "KÂR"
+        else if close <= stop
+            satis := close
+            neden := "STOP"
+        if not na(satis)
+            float getiri = satis / alis - 1
+            islem += 1
+            kazanan += getiri > 0 ? 1 : 0
+            kasa *= 1 + getiri
+            pozda := false
+            label.new(bar_index, high, neden + " " + str.tostring(getiri * 100, "#.#") + "%", style = label.style_label_down, color = getiri > 0 ? color.teal : color.red, textcolor = color.white, size = size.small)
 else if al and time >= baslangic
+    pozda := true
+    yeniAlis := true
     alis := close
     hedef := close + tpKat * atr
     stop := close - slKat * atr
-    strategy.entry("AL", strategy.long, comment = "AL")
-    strategy.exit("Kar al", "AL", limit = hedef, comment = "Kâr al")
+    girisBar := bar_index
+    label.new(bar_index, low, "AL", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
 
 // ── Görünüm ──
-poz = strategy.position_size > 0
-plot(poz ? alis : na, "Alış", color.gray, style = plot.style_linebr)
-plot(poz ? hedef : na, "Kâr al", color.green, 2, plot.style_linebr)
-plot(poz ? stop : na, "Zarar kes (kapanış)", color.red, 2, plot.style_linebr)
-plotshape(al, "Sinyal", shape.labelup, location.belowbar, color.green, text = "AL", textcolor = color.white, size = size.small)
+plot(pozda ? alis : na, "Alış", color.gray, style = plot.style_linebr)
+plot(pozda ? hedef : na, "Kâr al", color.green, 2, plot.style_linebr)
+plot(pozda ? stop : na, "Zarar kes (kapanış)", color.red, 2, plot.style_linebr)
+plotshape(al and not yeniAlis, "Alınmayan sinyal", shape.triangleup, location.belowbar, color.gray, size = size.tiny)
 
-// ── Durum tablosu (her zaman görünür) ──
-var int sinyalSayisi = 0
-var int sonSinyal = na
-if al
-    sinyalSayisi += 1
-    sonSinyal := time
-
+// ── Özet tablosu ──
 satir(table t, int i, string ad, string deger) =>
     table.cell(t, 0, i, ad, text_color = color.white, bgcolor = color.new(color.black, 20), text_halign = text.align_left)
     table.cell(t, 1, i, deger, text_color = color.white, bgcolor = color.new(color.blue, 40))
 
-var table t = table.new(position.top_right, 2, 6, border_width = 1)
+var table t = table.new(position.top_right, 2, 8, border_width = 1)
 if barstate.islast
     satir(t, 0, "RSI", str.tostring(rsi, "#.#"))
-    satir(t, 1, "Toplam sinyal", str.tostring(sinyalSayisi))
-    satir(t, 2, "Son sinyal", na(sonSinyal) ? "yok" : str.format_time(sonSinyal, "dd.MM.yyyy", syminfo.timezone))
-    satir(t, 3, "Durum", strategy.position_size > 0 ? "Pozisyonda" : "Bekliyor")
-    satir(t, 4, "Kâr al", strategy.position_size > 0 ? str.tostring(hedef, format.mintick) : "-")
-    satir(t, 5, "Zarar kes", strategy.position_size > 0 ? str.tostring(stop, format.mintick) : "-")
+    satir(t, 1, "Durum", pozda ? "Pozisyonda (" + str.tostring(bar_index - girisBar) + " mum)" : "Bekliyor")
+    satir(t, 2, "Alış", pozda ? str.tostring(alis, format.mintick) : "-")
+    satir(t, 3, "Kâr al", pozda ? str.tostring(hedef, format.mintick) : "-")
+    satir(t, 4, "Zarar kes", pozda ? str.tostring(stop, format.mintick) : "-")
+    satir(t, 5, "Kapanan işlem", str.tostring(islem))
+    satir(t, 6, "Kazanan", islem > 0 ? str.tostring(100.0 * kazanan / islem, "#") + "%" : "-")
+    satir(t, 7, "Bileşik getiri", str.tostring((kasa - 1) * 100, "#.#") + "%")
 
 alertcondition(al, "RSI30 alış sinyali", "RSI30: {{ticker}} alış sinyali")
