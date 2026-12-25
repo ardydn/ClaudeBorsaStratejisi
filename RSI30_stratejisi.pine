@@ -12,6 +12,7 @@ vaKat = input.float(1.0, "Hacim en az VA x", step = 0.1, minval = 0.0, group = g
 gK = "Kâr al"
 tpKat = input.float(2.0, "ATR hedefi (0 = kapalı)", step = 0.5, minval = 0, group = gK)
 bbHedef = input.bool(false, "Bollinger üst bandı daha yakınsa onu hedefle", group = gK)
+bbAlt = input.string("ATR hedefine dön", "Bant alışın altına inerse", options = ["ATR hedefine dön", "Başabaşta sat", "Bandı takip et"], group = gK)
 rsiCik = input.bool(false, "RSI seviyeyi aşağı kesince sat", group = gK)
 rsiCikSev = input.float(70, "Satış RSI seviyesi", step = 1, group = gK)
 
@@ -63,8 +64,9 @@ if al
 if pozda
     // Bollinger hedefi yalnızca alışın üstündeyse kullanılır
     hedef := tpKat > 0 ? girisHedef : na
-    if bbHedef and bbUst > alis
-        hedef := na(hedef) ? bbUst : math.min(hedef, bbUst)
+    if bbHedef and (bbUst > alis or bbAlt != "ATR hedefine dön")
+        float bant = bbAlt == "Başabaşta sat" ? math.max(bbUst, alis) : bbUst
+        hedef := na(hedef) ? bant : math.min(hedef, bant)
     if bar_index > girisBar
         float satis = na
         string neden = ""
