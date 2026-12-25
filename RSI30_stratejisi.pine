@@ -9,11 +9,8 @@ slKat = input.float(3.0, "Zarar kes (ATR)", step = 0.5, minval = 0.5)
 // ── Sinyal ──
 rsi = ta.rsi(close, 14)
 atr = ta.atr(14)
-yesilSart = input.bool(false, "Mum yeşil olsun")
-oncekiMum = input.bool(true, "Hacim şartı önceki mumda sağlansa da olur")
-hacimUstu = volume > ta.sma(volume, 20)
-hacimOk = hacimUstu or (oncekiMum and hacimUstu[1])
-al = ta.crossover(rsi, 30) and hacimOk and (not yesilSart or close >= open)
+hacimOk = volume > ta.sma(volume, 20)
+al = ta.crossover(rsi, 30) and hacimOk
 
 // ── Pozisyon takibi ──
 var bool pozda = false
