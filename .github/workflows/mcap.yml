@@ -1,0 +1,24 @@
+name: Piyasa degeri
+on:
+  workflow_dispatch:
+  push:
+    paths: ["mcap_indir.py", ".github/workflows/mcap.yml"]
+permissions:
+  contents: write
+jobs:
+  indir:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas && python mcap_indir.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/piyasa_degeri.csv
+          git commit -m "Piyasa değeri güncellendi" || exit 0
+          git push
