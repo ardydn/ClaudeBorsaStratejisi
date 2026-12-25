@@ -2,20 +2,46 @@
 indicator("RSI30 Hacim Onaylı (Günlük)", shorttitle = "RSI30", overlay = true, max_labels_count = 500)
 
 // ── Ayarlar ──
-baslangic = input.time(timestamp("2000-01-01T00:00:00+03:00"), "Test başlangıcı")
-tpKat = input.float(2.0, "Kâr al (ATR)", step = 0.5, minval = 0.5)
-slKat = input.float(3.0, "Zarar kes (ATR)", step = 0.5, minval = 0.5)
+gG = "Giriş"
+baslangic = input.time(timestamp("2000-01-01T00:00:00+03:00"), "Test başlangıcı", group = gG)
+rsiUz = input.int(14, "RSI uzunluğu", minval = 2, group = gG)
+rsiSev = input.float(30, "RSI yukarı kesme seviyesi", step = 1, group = gG)
+vaUz = input.int(20, "Hacim ortalaması (VA)", minval = 2, group = gG)
+vaKat = input.float(1.0, "Hacim en az VA x", step = 0.1, minval = 0.0, group = gG)
 
-// ── Sinyal ──
-rsi = ta.rsi(close, 14)
+gK = "Kâr al"
+tpKat = input.float(2.0, "ATR hedefi (0 = kapalı)", step = 0.5, minval = 0, group = gK)
+bbHedef = input.bool(false, "Bollinger üst bandı daha yakınsa onu hedefle", group = gK)
+rsiCik = input.bool(false, "RSI seviyeyi aşağı kesince sat", group = gK)
+rsiCikSev = input.float(70, "Satış RSI seviyesi", step = 1, group = gK)
+
+gZ = "Zarar kes (kapanışta)"
+slTip = input.string("Yüzde", "Tip", options = ["Yüzde", "ATR", "Yok"], group = gZ)
+slYuzde = input.float(5.0, "Yüzde", step = 0.5, minval = 0.5, group = gZ)
+slKat = input.float(3.0, "ATR çarpanı", step = 0.5, minval = 0.5, group = gZ)
+
+gE = "Garip grafik eleme"
+ele = input.bool(true, "Garip grafikte sinyal verme", group = gE)
+minHacim = input.float(20, "En az günlük TL hacmi (milyon, 60 gün medyanı)", step = 5, minval = 0, group = gE)
+minDolasim = input.float(7, "En az fiilî dolaşım (%)", step = 1, minval = 0, group = gE)
+
+// ── Sinyal ──  (ta.* fonksiyonları her mumda hesaplansın diye ayrı satırlarda)
+rsi = ta.rsi(close, rsiUz)
 atr = ta.atr(14)
-hacimOk = volume > ta.sma(volume, 20)
-al = ta.crossover(rsi, 30) and hacimOk
+va = ta.sma(volume, vaUz)
+tlHacim = ta.median(close * volume, 60)[1] / 1000000
+bbUst = ta.sma(close, 20)[1] + 2 * ta.stdev(close, 20)[1]
+yukariKes = ta.crossover(rsi, rsiSev)
+asagiKes = ta.crossunder(rsi, rsiCikSev)
+dolasim = 100.0 * syminfo.shares_outstanding_float / syminfo.shares_outstanding_total
+garip = tlHacim < minHacim or dolasim < minDolasim
+al = yukariKes and volume > va * vaKat and not (ele and garip)
 
 // ── Pozisyon takibi ──
 var bool pozda = false
 var float alis = na
 var float hedef = na
+var float girisHedef = na
 var float stop = na
 var int girisBar = na
 var int islem = 0
@@ -30,15 +56,22 @@ if al
     sonSinyal := time
 
 if pozda
+    // Bollinger hedefi yalnızca alışın üstündeyse kullanılır
+    hedef := tpKat > 0 ? girisHedef : na
+    if bbHedef and bbUst > alis
+        hedef := na(hedef) ? bbUst : math.min(hedef, bbUst)
     if bar_index > girisBar
         float satis = na
         string neden = ""
-        if high >= hedef
+        if not na(hedef) and high >= hedef
             satis := math.max(open, hedef)
             neden := "KÂR"
-        else if close <= stop
+        else if not na(stop) and close <= stop
             satis := close
             neden := "STOP"
+        else if rsiCik and asagiKes
+            satis := close
+            neden := "RSI"
         if not na(satis)
             float getiri = satis / alis - 1
             islem += 1
@@ -51,8 +84,11 @@ else if al and time >= baslangic
     pozda := true
     yeniAlis := true
     alis := close
-    hedef := close + tpKat * atr
-    stop := close - slKat * atr
+    girisHedef := tpKat > 0 ? close + tpKat * atr : na
+    hedef := girisHedef
+    if bbHedef and bbUst > close
+        hedef := na(hedef) ? bbUst : math.min(hedef, bbUst)
+    stop := slTip == "Yüzde" ? close * (1 - slYuzde / 100) : slTip == "ATR" ? close - slKat * atr : na
     girisBar := bar_index
     label.new(bar_index, low, "AL", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
 
@@ -70,7 +106,7 @@ satir(table t, int i, string ad, string deger) =>
     table.cell(t, 0, i, ad, text_color = color.white, bgcolor = color.new(color.black, 20), text_halign = text.align_left)
     table.cell(t, 1, i, deger, text_color = color.white, bgcolor = color.new(color.blue, 40))
 
-var table t = table.new(position.top_right, 2, 10, border_width = 1)
+var table t = table.new(position.top_right, 2, 11, border_width = 1)
 if barstate.islast
     satir(t, 0, "RSI", str.tostring(rsi, "#.#"))
     satir(t, 1, "Durum", pozda ? "Pozisyonda (" + str.tostring(bar_index - girisBar) + " mum)" : "Bekliyor")
@@ -82,5 +118,6 @@ if barstate.islast
     satir(t, 7, "Bileşik getiri", str.tostring((kasa - 1) * 100, "#.#") + "%")
     satir(t, 8, "Toplam sinyal", str.tostring(sinyalSayisi))
     satir(t, 9, "Son sinyal", na(sonSinyal) ? "yok" : str.format_time(sonSinyal, "dd.MM.yyyy", syminfo.timezone))
+    satir(t, 10, "Grafik", garip ? "garip (elenir)" : "uygun")
 
 alertcondition(al, "RSI30 alış sinyali", "RSI30: {{ticker}} alış sinyali")
