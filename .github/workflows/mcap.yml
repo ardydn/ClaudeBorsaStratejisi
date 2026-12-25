@@ -19,6 +19,6 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add data/piyasa_degeri.csv
+          git add data/piyasa_degeri.csv data/dolasim.csv
           git commit -m "Piyasa değeri güncellendi" || exit 0
           git push
