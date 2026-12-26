@@ -1,0 +1,125 @@
+//@version=6
+indicator("BIST · T4", shorttitle = "T4", overlay = true, max_labels_count = 500)
+
+// ═════════ AYARLAR ═════════
+gG = "Genel"
+baslangic = input.time(timestamp("2015-01-01T00:00:00+03:00"), "Test başlangıcı", group = gG)
+tabloAcik = input.bool(true, "Özet tablosu", group = gG)
+bekleyenAcik = input.bool(true, "Pozisyon açıkken gelen sinyaller", group = gG)
+cizgiAcik = input.bool(true, "Alış / hedef / stop çizgileri", group = gG)
+
+gS = "Alış"
+hizli = input.int(5, "Hızlı ortalama", minval = 1, group = gS)
+yavas = input.int(20, "Yavaş ortalama", minval = 2, group = gS)
+zUz = input.int(250, "Zirve aranan mum sayısı", minval = 100, group = gS)
+zYakin = input.float(10.0, "Kapanış zirveden en fazla (%) uzakta", step = 1.0, minval = 0, group = gS)
+trendUz = input.int(50, "Hisse bu ortalamanın üstünde olsun", minval = 2, group = gS)
+endeksAcik = input.bool(true, "XU100 SMA50 üstünde olsun", group = gS)
+
+gC = "Satış"
+cikisUz = input.int(5, "Kapanış bu ortalamanın altına inince sat", minval = 1, group = gC)
+tp = input.float(6.0, "Kâr al (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gC)
+slKat = input.float(1.5, "Zarar kes (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gC)
+izKat = input.float(2.0, "İzleyen stop (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gC)
+maxGun = input.int(15, "En fazla tutma (işlem günü, 0 = sınırsız)", minval = 0, group = gC)
+
+gV = "Görünüm"
+ortGoster = input.bool(true, "Ortalamaları göster", group = gV)
+renk = input.color(#FBBF24, "Renk", group = gV)
+
+// ═════════ SİNYAL ═════════  (ta.* her mumda hesaplansın diye ayrı satırlarda)
+atr = ta.atr(14)
+sHizli = ta.sma(close, hizli)
+sYavas = ta.sma(close, yavas)
+sCikis = ta.sma(close, cikisUz)
+sTrend = ta.sma(close, trendUz)
+kesisim = ta.crossover(sHizli, sYavas)
+zirve = ta.highest(high, math.min(bar_index + 1, zUz))
+hacimGucu = volume / ta.sma(volume, 20)[1]
+endeksUstte = request.security("BIST:XU100", "D", close > ta.sma(close, 50))
+
+zirveyeYakin = bar_index >= 99 and close > zirve * (1 - zYakin / 100)
+al = kesisim and zirveyeYakin and close > sTrend and (not endeksAcik or endeksUstte)
+
+// ═════════ POZİSYON TAKİBİ ═════════
+var bool acik = false
+var float alis = na
+var float hedef = na
+var float stop = na
+var float tepe = na
+var int giris = 0
+var int islem = 0
+var int kazanan = 0
+var float kasa = 1.0
+bool yeni = false
+
+if acik
+    if bar_index > giris
+        float satis = na
+        string neden = ""
+        tepe := math.max(tepe, close)
+        if not na(hedef) and high >= hedef
+            satis := math.max(open, hedef)
+            neden := "kâr al"
+        else
+            if not na(stop) and close <= stop
+                neden := "zarar kes"
+            else if izKat > 0 and close <= tepe - izKat * atr
+                neden := "izleyen stop"
+            else if close < sCikis
+                neden := "ortalama altı"
+            else if maxGun > 0 and bar_index - giris >= maxGun
+                neden := "süre doldu"
+            if neden != ""
+                satis := close
+        if not na(satis)
+            float g = satis / alis - 1
+            islem += 1
+            kazanan += g > 0 ? 1 : 0
+            kasa *= 1 + g
+            acik := false
+            label.new(bar_index, high, (g > 0 ? "+" : "") + str.tostring(g * 100, "#.#") + "%", style = label.style_none, yloc = yloc.abovebar, textcolor = g > 0 ? #2DD4BF : #F87171, size = size.small, tooltip = "T4 · " + neden)
+else if al and time >= baslangic
+    yeni := true
+    acik := true
+    alis := close
+    tepe := close
+    giris := bar_index
+    hedef := tp > 0 ? close + tp * atr : na
+    stop := slKat > 0 ? close - slKat * atr : na
+    label.new(bar_index, low, "T4", style = label.style_none, yloc = yloc.belowbar, textcolor = renk, size = size.small, tooltip = "T4 alış: " + str.tostring(close, format.mintick) + "\nHacim gücü: " + str.tostring(hacimGucu, "#.##") + " x")
+
+// ═════════ GÖRÜNÜM ═════════
+plot(ortGoster ? sHizli : na, "Hızlı ortalama", color.new(renk, 55))
+plot(ortGoster ? sYavas : na, "Yavaş ortalama", color.new(color.gray, 55))
+
+plotshape(yeni, "T4 alış", shape.diamond, location.belowbar, renk, size = size.tiny)
+// Pozisyondayken (ya da satış mumunda) gelen, alınmayan sinyaller
+ek = bekleyenAcik and al and not yeni and time >= baslangic
+plotshape(ek, "T4 ek sinyal", shape.diamond, location.belowbar, color.new(renk, 55), text = "sinyal", textcolor = color.new(renk, 25), size = size.tiny)
+
+plot(cizgiAcik and acik ? alis : na, "Alış", color.new(renk, 60), 1, plot.style_linebr)
+plot(cizgiAcik and acik ? hedef : na, "Hedef", color.new(renk, 15), 1, plot.style_linebr)
+plot(cizgiAcik and acik ? stop : na, "Stop", color.new(#F87171, 45), 1, plot.style_linebr)
+
+// ═════════ ÖZET ═════════
+hucre(table tb, int sutun, int satir, string yazi, color yr) =>
+    table.cell(tb, sutun, satir, yazi, text_color = yr, text_size = size.small, text_halign = sutun == 0 ? text.align_left : text.align_right)
+
+var table tb = table.new(position.bottom_right, 2, 9, bgcolor = color.new(chart.bg_color, 15), frame_color = color.new(color.gray, 75), frame_width = 1)
+if barstate.islast and tabloAcik
+    color yz = chart.fg_color
+    basliklar = array.from("", "Durum", "Alış", "Hedef", "Stop", "İşlem", "Kazanma", "Getiri", "Hacim gücü")
+    for i = 0 to 8
+        hucre(tb, 0, i, basliklar.get(i), color.gray)
+    hucre(tb, 1, 0, "T4", renk)
+    hucre(tb, 1, 1, acik ? "açık · " + str.tostring(bar_index - giris) + " gün" : "bekliyor", yz)
+    hucre(tb, 1, 2, acik ? str.tostring(alis, format.mintick) : "–", yz)
+    hucre(tb, 1, 3, acik and not na(hedef) ? str.tostring(hedef, format.mintick) : "–", yz)
+    hucre(tb, 1, 4, acik and not na(stop) ? str.tostring(stop, format.mintick) : "–", yz)
+    hucre(tb, 1, 5, str.tostring(islem), yz)
+    hucre(tb, 1, 6, islem > 0 ? str.tostring(100.0 * kazanan / islem, "#") + "%" : "–", yz)
+    hucre(tb, 1, 7, str.tostring((kasa - 1) * 100, "#") + "%", kasa >= 1 ? #2DD4BF : #F87171)
+    hucre(tb, 1, 8, str.tostring(hacimGucu, "#.##") + " x", yz)
+
+alertcondition(al, "T4 alış sinyali", "T4: {{ticker}} alış sinyali")
