@@ -5,6 +5,7 @@ indicator("BIST · RSI30 + T2", shorttitle = "RSI30·T2", overlay = true, max_la
 gG = "Genel"
 baslangic = input.time(timestamp("2015-01-01T00:00:00+03:00"), "Test başlangıcı", group = gG)
 tabloAcik = input.bool(true, "Özet tablosu", group = gG)
+bekleyenAcik = input.bool(true, "Pozisyon açıkken gelen sinyaller", group = gG)
 cizgiAcik = input.bool(true, "Alış / hedef / stop çizgileri", group = gG)
 
 gR = "RSI30 stratejisi"
@@ -25,6 +26,7 @@ tYavas = input.int(20, "Yavaş ortalama", minval = 2, group = gT)
 tEndeks = input.bool(true, "XU100 SMA50 üstünde olsun", group = gT)
 tTp = input.float(3.0, "Kâr al (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gT)
 tBb = input.bool(false, "Bollinger üst bandı daha yakınsa onu hedefle", group = gT)
+tBbAlt = input.string("ATR hedefine dön", "Bant alışın altına inerse", options = ["ATR hedefine dön", "Başabaşta sat", "Bandı takip et"], group = gT)
 tSlTip = input.string("ATR", "Zarar kes tipi (kapanışta)", options = ["ATR", "Yüzde", "Yok"], group = gT)
 tSlAtr = input.float(1.5, "Zarar kes (ATR)", step = 0.5, minval = 0.5, group = gT)
 tSlYuz = input.float(5.0, "Zarar kes (%)", step = 0.5, minval = 0.5, group = gT)
@@ -102,7 +104,7 @@ isle(Poz p, bool al, string ad, float tp, bool bb, string bbAlt, string slTip, f
 var Poz r = Poz.new()
 var Poz t = Poz.new()
 rYeni = isle(r, rAl, "RSI", rTp, rBb, rBbAlt, rSlTip, rSlAtr, rSlYuz, 0, atr, bbUst, rRenk)
-tYeni = isle(t, tAl, "T2", tTp, tBb, "ATR hedefine dön", tSlTip, tSlAtr, tSlYuz, tMaxGun, atr, bbUst, tRenk)
+tYeni = isle(t, tAl, "T2", tTp, tBb, tBbAlt, tSlTip, tSlAtr, tSlYuz, tMaxGun, atr, bbUst, tRenk)
 
 // ═════════ GÖRÜNÜM ═════════
 plot(tOn and tOrtGoster ? sHizli : na, "Hızlı ortalama", color.new(tRenk, 55))
@@ -110,6 +112,11 @@ plot(tOn and tOrtGoster ? sYavas : na, "Yavaş ortalama", color.new(color.gray, 
 
 plotshape(rYeni, "RSI30 alış", shape.triangleup, location.belowbar, rRenk, size = size.tiny)
 plotshape(tYeni, "T2 alış", shape.circle, location.belowbar, tRenk, size = size.tiny)
+// Pozisyondayken (ya da satış mumunda) gelen, alınmayan sinyaller
+rEk = bekleyenAcik and rAl and not rYeni and time >= baslangic
+tEk = bekleyenAcik and tAl and not tYeni and time >= baslangic
+plotshape(rEk, "RSI30 ek sinyal", shape.triangleup, location.belowbar, color.new(rRenk, 55), text = "sinyal", textcolor = color.new(rRenk, 25), size = size.tiny)
+plotshape(tEk, "T2 ek sinyal", shape.circle, location.belowbar, color.new(tRenk, 55), text = "sinyal", textcolor = color.new(tRenk, 25), size = size.tiny)
 
 plot(cizgiAcik and r.acik ? r.alis : na, "RSI alış", color.new(rRenk, 60), 1, plot.style_linebr)
 plot(cizgiAcik and r.acik ? r.hedef : na, "RSI hedef", color.new(rRenk, 15), 1, plot.style_linebr)
