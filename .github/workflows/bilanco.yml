@@ -1,0 +1,24 @@
+name: Bilanco ve sektor
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bilanco_indir.py", ".github/workflows/bilanco.yml"]
+permissions:
+  contents: write
+jobs:
+  indir:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install borsapy==0.6.0 pandas pyarrow requests && python bilanco_indir.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/sektor.csv data/bilanco.csv.gz
+          git commit -m "Bilanço ve sektör verisi" || exit 0
+          git pull --rebase && git push
