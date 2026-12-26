@@ -1,0 +1,147 @@
+//@version=6
+indicator("BIST · RSI30 + T2", shorttitle = "RSI30·T2", overlay = true, max_labels_count = 500)
+
+// ═════════ AYARLAR ═════════
+gG = "Genel"
+baslangic = input.time(timestamp("2015-01-01T00:00:00+03:00"), "Test başlangıcı", group = gG)
+tabloAcik = input.bool(true, "Özet tablosu", group = gG)
+cizgiAcik = input.bool(true, "Alış / hedef / stop çizgileri", group = gG)
+
+gR = "RSI30 stratejisi"
+rOn = input.bool(true, "RSI30 açık", group = gR)
+rSev = input.float(30, "RSI yukarı kesme seviyesi", step = 1, group = gR)
+rTp = input.float(2.0, "Kâr al (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gR)
+rBb = input.bool(false, "Bollinger üst bandı daha yakınsa onu hedefle", group = gR)
+rBbAlt = input.string("ATR hedefine dön", "Bant alışın altına inerse", options = ["ATR hedefine dön", "Başabaşta sat", "Bandı takip et"], group = gR)
+rSlTip = input.string("ATR", "Zarar kes tipi (kapanışta)", options = ["ATR", "Yüzde", "Yok"], group = gR)
+rSlAtr = input.float(3.0, "Zarar kes (ATR)", step = 0.5, minval = 0.5, group = gR)
+rSlYuz = input.float(5.0, "Zarar kes (%)", step = 0.5, minval = 0.5, group = gR)
+rRenk = input.color(#A78BFA, "Renk", group = gR)
+
+gT = "T2 stratejisi (SMA)"
+tOn = input.bool(true, "T2 açık", group = gT)
+tHizli = input.int(5, "Hızlı ortalama", minval = 1, group = gT)
+tYavas = input.int(20, "Yavaş ortalama", minval = 2, group = gT)
+tEndeks = input.bool(true, "XU100 SMA50 üstünde olsun", group = gT)
+tTp = input.float(3.0, "Kâr al (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gT)
+tBb = input.bool(false, "Bollinger üst bandı daha yakınsa onu hedefle", group = gT)
+tSlTip = input.string("ATR", "Zarar kes tipi (kapanışta)", options = ["ATR", "Yüzde", "Yok"], group = gT)
+tSlAtr = input.float(1.5, "Zarar kes (ATR)", step = 0.5, minval = 0.5, group = gT)
+tSlYuz = input.float(5.0, "Zarar kes (%)", step = 0.5, minval = 0.5, group = gT)
+tMaxGun = input.int(30, "En fazla tutma (işlem günü, 0 = sınırsız)", minval = 0, group = gT)
+tOrtGoster = input.bool(true, "Ortalamaları göster", group = gT)
+tRenk = input.color(#38BDF8, "Renk", group = gT)
+
+// ═════════ SİNYALLER ═════════  (ta.* her mumda hesaplansın diye ayrı satırlarda)
+atr = ta.atr(14)
+va = ta.sma(volume, 20)
+rsi = ta.rsi(close, 14)
+rsiKes = ta.crossover(rsi, rSev)
+sHizli = ta.sma(close, tHizli)
+sYavas = ta.sma(close, tYavas)
+smaKes = ta.crossover(sHizli, sYavas)
+bbUst = ta.sma(close, 20)[1] + 2 * ta.stdev(close, 20)[1]
+endeks20 = request.security("BIST:XU100", "D", (close / close[20] - 1) * 100)
+endeksUstte = request.security("BIST:XU100", "D", close > ta.sma(close, 50))
+mumYeri = high > low ? (close - low) / (high - low) : na
+
+// RSI30: kesişim + hacim > VA20 + XU100 20 günde en az %1,3 düşmüş + mum alt yarıda
+rAl = rOn and rsiKes and volume > va and endeks20 <= -1.3 and mumYeri <= 0.48
+// T2: SMA kesişimi + hacim > VA20 + (XU100 SMA50 üstünde)
+tAl = tOn and smaKes and volume > va and (not tEndeks or endeksUstte)
+
+// ═════════ POZİSYON TAKİBİ (iki strateji birbirinden bağımsız) ═════════
+type Poz
+    bool acik = false
+    float alis = na
+    float atrHedef = na
+    float hedef = na
+    float stop = na
+    int giris = 0
+    int islem = 0
+    int kazanan = 0
+    float kasa = 1.0
+
+isle(Poz p, bool al, string ad, float tp, bool bb, string bbAlt, string slTip, float slAtr, float slYuz, int maxGun, float atrDeger, float ust, color renk) =>
+    bool yeni = false
+    if p.acik
+        p.hedef := p.atrHedef
+        if bb and (ust > p.alis or bbAlt != "ATR hedefine dön")
+            float bant = bbAlt == "Başabaşta sat" ? math.max(ust, p.alis) : ust
+            p.hedef := na(p.hedef) ? bant : math.min(p.hedef, bant)
+        if bar_index > p.giris
+            float satis = na
+            string neden = ""
+            if not na(p.hedef) and high >= p.hedef
+                satis := math.max(open, p.hedef)
+                neden := "kâr al"
+            else if not na(p.stop) and close <= p.stop
+                satis := close
+                neden := "zarar kes"
+            else if maxGun > 0 and bar_index - p.giris >= maxGun
+                satis := close
+                neden := "süre doldu"
+            if not na(satis)
+                float g = satis / p.alis - 1
+                p.islem += 1
+                p.kazanan += g > 0 ? 1 : 0
+                p.kasa *= 1 + g
+                p.acik := false
+                label.new(bar_index, high, (g > 0 ? "+" : "") + str.tostring(g * 100, "#.#") + "%", style = label.style_none, yloc = yloc.abovebar, textcolor = g > 0 ? #2DD4BF : #F87171, size = size.small, tooltip = ad + " · " + neden)
+    else if al and time >= baslangic
+        yeni := true
+        p.acik := true
+        p.alis := close
+        p.giris := bar_index
+        p.atrHedef := tp > 0 ? close + tp * atrDeger : na
+        p.hedef := p.atrHedef
+        if bb and ust > close
+            p.hedef := na(p.hedef) ? ust : math.min(p.hedef, ust)
+        p.stop := slTip == "ATR" ? close - slAtr * atrDeger : slTip == "Yüzde" ? close * (1 - slYuz / 100) : na
+        label.new(bar_index, low, ad, style = label.style_none, yloc = yloc.belowbar, textcolor = renk, size = size.small, tooltip = ad + " alış: " + str.tostring(close, format.mintick))
+    yeni
+
+var Poz r = Poz.new()
+var Poz t = Poz.new()
+rYeni = isle(r, rAl, "RSI", rTp, rBb, rBbAlt, rSlTip, rSlAtr, rSlYuz, 0, atr, bbUst, rRenk)
+tYeni = isle(t, tAl, "T2", tTp, tBb, "ATR hedefine dön", tSlTip, tSlAtr, tSlYuz, tMaxGun, atr, bbUst, tRenk)
+
+// ═════════ GÖRÜNÜM ═════════
+plot(tOn and tOrtGoster ? sHizli : na, "Hızlı ortalama", color.new(tRenk, 55))
+plot(tOn and tOrtGoster ? sYavas : na, "Yavaş ortalama", color.new(color.gray, 55))
+
+plotshape(rYeni, "RSI30 alış", shape.triangleup, location.belowbar, rRenk, size = size.tiny)
+plotshape(tYeni, "T2 alış", shape.circle, location.belowbar, tRenk, size = size.tiny)
+
+plot(cizgiAcik and r.acik ? r.alis : na, "RSI alış", color.new(rRenk, 60), 1, plot.style_linebr)
+plot(cizgiAcik and r.acik ? r.hedef : na, "RSI hedef", color.new(rRenk, 15), 1, plot.style_linebr)
+plot(cizgiAcik and r.acik ? r.stop : na, "RSI stop", color.new(#F87171, 45), 1, plot.style_linebr)
+plot(cizgiAcik and t.acik ? t.alis : na, "T2 alış", color.new(tRenk, 60), 1, plot.style_linebr)
+plot(cizgiAcik and t.acik ? t.hedef : na, "T2 hedef", color.new(tRenk, 15), 1, plot.style_linebr)
+plot(cizgiAcik and t.acik ? t.stop : na, "T2 stop", color.new(#FB923C, 45), 1, plot.style_linebr)
+
+// ═════════ ÖZET ═════════
+hucre(table tb, int sutun, int satir, string yazi, color renk) =>
+    table.cell(tb, sutun, satir, yazi, text_color = renk, text_size = size.small, text_halign = sutun == 0 ? text.align_left : text.align_right)
+
+sutunYaz(table tb, int s, string ad, Poz p, color renk) =>
+    color yz = chart.fg_color
+    hucre(tb, s, 0, ad, renk)
+    hucre(tb, s, 1, p.acik ? "açık · " + str.tostring(bar_index - p.giris) + " gün" : "bekliyor", yz)
+    hucre(tb, s, 2, p.acik ? str.tostring(p.alis, format.mintick) : "–", yz)
+    hucre(tb, s, 3, p.acik and not na(p.hedef) ? str.tostring(p.hedef, format.mintick) : "–", yz)
+    hucre(tb, s, 4, p.acik and not na(p.stop) ? str.tostring(p.stop, format.mintick) : "–", yz)
+    hucre(tb, s, 5, str.tostring(p.islem), yz)
+    hucre(tb, s, 6, p.islem > 0 ? str.tostring(100.0 * p.kazanan / p.islem, "#") + "%" : "–", yz)
+    hucre(tb, s, 7, str.tostring((p.kasa - 1) * 100, "#") + "%", p.kasa >= 1 ? #2DD4BF : #F87171)
+
+var table tb = table.new(position.top_right, 3, 8, bgcolor = color.new(chart.bg_color, 15), frame_color = color.new(color.gray, 75), frame_width = 1)
+if barstate.islast and tabloAcik
+    basliklar = array.from("", "Durum", "Alış", "Hedef", "Stop", "İşlem", "Kazanma", "Getiri")
+    for i = 0 to 7
+        hucre(tb, 0, i, basliklar.get(i), color.gray)
+    sutunYaz(tb, 1, "RSI30", r, rRenk)
+    sutunYaz(tb, 2, "T2", t, tRenk)
+
+alertcondition(rAl, "RSI30 alış sinyali", "RSI30: {{ticker}} alış sinyali")
+alertcondition(tAl, "T2 alış sinyali", "T2: {{ticker}} alış sinyali")
