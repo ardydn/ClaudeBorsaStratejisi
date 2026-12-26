@@ -41,12 +41,10 @@ sHizli = ta.sma(close, tHizli)
 sYavas = ta.sma(close, tYavas)
 smaKes = ta.crossover(sHizli, sYavas)
 bbUst = ta.sma(close, 20)[1] + 2 * ta.stdev(close, 20)[1]
-endeks20 = request.security("BIST:XU100", "D", (close / close[20] - 1) * 100)
 endeksUstte = request.security("BIST:XU100", "D", close > ta.sma(close, 50))
-mumYeri = high > low ? (close - low) / (high - low) : na
 
-// RSI30: kesişim + hacim > VA20 + XU100 20 günde en az %1,3 düşmüş + mum alt yarıda
-rAl = rOn and rsiKes and volume > va and endeks20 <= -1.3 and mumYeri <= 0.48
+// RSI30: RSI 30 yukarı kesişim + aynı mumda hacim > VA20 (renk önemsiz)
+rAl = rOn and rsiKes and volume > va
 // T2: SMA kesişimi + hacim > VA20 + (XU100 SMA50 üstünde)
 tAl = tOn and smaKes and volume > va and (not tEndeks or endeksUstte)
 
