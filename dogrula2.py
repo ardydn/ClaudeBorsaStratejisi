@@ -13,6 +13,9 @@ ek = {"a2": '\nplot(al ? 1 : 0, "al")\nplot(islem, "n")\nplot(kasa, "k")\n', "t2
 for ad, dosya in (("a2", "AlphaTrend2.pine"), ("t2", "BIST_strateji.pine")):
     kod = open(dosya).read()
     assert ISTEK in kod
+    if ad == "a2":
+        xst = ",".join(str(t) for t, f in zip(ms, K.xu_yon == 1) if f)
+        kod = kod.replace('request.security("BIST:XU100", "D", f_xu())', f'(str.contains("{xst}", str.tostring(time)) ? 1 : -1)')
     open(f"/tmp/pine/{ad}.pine", "w").write(kod.replace(ISTEK, TAKLIT) + ek[ad])
 
 sec = ["THYAO", "TBORG", "ISDMR", "ASELS", "AKBNK", "BIMAS", "EREGL", "FROTO", "KCHOL", "SISE", "TUPRS", "SASA", "HEKTS", "TOASO", "ARCLK", "DOAS"]
@@ -25,8 +28,8 @@ import sys
 if "tabansiz" in sys.argv:  # Pine taban kilidini bilmez: farkın kaynağını ayırmak için
     K.tb = np.zeros(C.shape, bool)
     b.tb = K.tb
-_, ex_a = K.alpha(0.5, "sma50", 3.0, "hacim+sma50")
-S_a = K.al_sinyali(K.alpha_yuk(0.5) & K.xu50ust[:, None]) & K.hacim & K.sma50ust
+_, ex_a = K.alpha(0.5, "st", 3.0, "hacim+sma50")
+S_a = K.al_sinyali(K.alpha_yuk(0.5) & (K.xu_yon == 1)[:, None]) & K.hacim & K.sma50ust
 _, ex_t = K.sabit("T2", True)
 S_t = b.SIG["T2"] & K.evren & ~np.isnan(b.a)
 bas = b.gun_no("2015-01-01")

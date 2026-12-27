@@ -4,7 +4,8 @@ indicator("AlphaTrend BIST 2", shorttitle = "AlphaTrend 2", overlay = true, max_
 // ═════════ AYARLAR ═════════
 carpan  = input.float(0.5, "ATR çarpanı", minval = 0.1, step = 0.1)
 periyot = input.int(14, "Periyot", minval = 1)
-filtre  = input.bool(true, "XU100 SMA50 üstünde olsun (altına inerse sat)")
+filtre  = input.bool(true, "XU100 filtresi (bozulursa sat)")
+kural   = input.string("SuperTrend", "Endeks kuralı", options = ["SuperTrend", "SMA50"])
 hacimSart = input.bool(true, "Alışta hacim VA20 üstünde olsun")
 ortSart = input.bool(true, "Alışta hisse SMA50 üstünde olsun")
 izKat   = input.float(3.0, "İzleyen stop (ATR)", minval = 0.5, step = 0.5)
@@ -30,7 +31,22 @@ if asagiKes
     yukari := false
 
 // ═════════ FİLTRELER VE SİNYAL ═════════
-endeksUstte = request.security("BIST:XU100", "D", close > ta.sma(close, 50))
+// XU100 SuperTrend (10, 3) yönü
+f_xu() =>
+    a  = ta.atr(10)
+    up = hl2 - 3.0 * a
+    dn = hl2 + 3.0 * a
+    up1 = nz(up[1], up)
+    dn1 = nz(dn[1], dn)
+    up := close[1] > up1 ? math.max(up, up1) : up
+    dn := close[1] < dn1 ? math.min(dn, dn1) : dn
+    var int t = 1
+    t := t == -1 and close > dn1 ? 1 : t == 1 and close < up1 ? -1 : t
+    t
+
+xuSt = request.security("BIST:XU100", "D", f_xu())
+xuSma = request.security("BIST:XU100", "D", close > ta.sma(close, 50))
+endeksUstte = kural == "SuperTrend" ? xuSt == 1 : xuSma
 va = ta.sma(volume, 20)
 s50 = ta.sma(close, 50)
 tut = yukari and (not filtre or endeksUstte)
