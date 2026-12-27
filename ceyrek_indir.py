@@ -13,10 +13,10 @@ ANAHTAR = ("DÖNEM KARI", "DÖNEM KÂRI", "DÖNEM NET", "NET DÖNEM", "ANA ORTAK
 def cek(s):
     for grup in ("XI_29", "UFRS"):
         out = []
-        for i in range(0, len(DONEM), 5):
+        for i in range(0, len(DONEM), 4):
             for deneme in range(2):
                 try:
-                    df = p._fetch_financial_table(symbol=s, table_name="GELIR_TABLOSU", financial_group=grup, periods=DONEM[i:i + 5])
+                    df = p._fetch_financial_table(symbol=s, table_name="GELIR_TABLOSU", financial_group=grup, periods=DONEM[i:i + 4])
                     break
                 except Exception:
                     df = None
