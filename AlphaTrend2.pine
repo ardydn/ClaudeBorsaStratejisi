@@ -1,0 +1,83 @@
+//@version=6
+indicator("AlphaTrend BIST 2", shorttitle = "AlphaTrend 2", overlay = true, max_labels_count = 500)
+
+// ═════════ AYARLAR ═════════
+carpan  = input.float(0.5, "ATR çarpanı", minval = 0.1, step = 0.1)
+periyot = input.int(14, "Periyot", minval = 1)
+filtre  = input.bool(true, "XU100 SMA50 üstünde olsun (altına inerse sat)")
+hacimSart = input.bool(true, "Alışta hacim VA20 üstünde olsun")
+ortSart = input.bool(true, "Alışta hisse SMA50 üstünde olsun")
+izKat   = input.float(3.0, "İzleyen stop (ATR)", minval = 0.5, step = 0.5)
+baslat  = input.time(timestamp("2015-01-01T00:00:00+03:00"), "Test başlangıcı")
+tabloAcik = input.bool(true, "Özet tablosu")
+stopGoster = input.bool(true, "İzleyen stop seviyesini göster")
+
+// ═════════ ALPHATREND (KivancOzbilgic) ═════════
+atr = ta.sma(ta.tr, periyot)
+atr14 = ta.atr(14)
+mfi = ta.mfi(hlc3, periyot)
+upT = low - atr * carpan
+dnT = high + atr * carpan
+at = 0.0
+at := mfi >= 50 ? (upT < nz(at[1]) ? nz(at[1]) : upT) : (dnT > nz(at[1]) ? nz(at[1]) : dnT)
+
+yukariKes = ta.crossover(at, at[2])
+asagiKes = ta.crossunder(at, at[2])
+var bool yukari = false
+if yukariKes
+    yukari := true
+if asagiKes
+    yukari := false
+
+// ═════════ FİLTRELER VE SİNYAL ═════════
+endeksUstte = request.security("BIST:XU100", "D", close > ta.sma(close, 50))
+va = ta.sma(volume, 20)
+s50 = ta.sma(close, 50)
+tut = yukari and (not filtre or endeksUstte)
+// Alış yalnız durum yeni başladığında (ilk mumda şartlar tutmazsa beklenmez)
+yeniDurum = tut and not tut[1]
+
+var bool poz = false
+var float alis = na
+var float zirve = na
+var int islem = 0
+var int kazanan = 0
+var float kasa = 1.0
+bool al = false
+bool sat = false
+
+if barstate.isconfirmed
+    if poz
+        zirve := math.max(zirve, close)
+        if not tut or close < zirve - izKat * atr14
+            sat := true
+            poz := false
+            float g = close / alis - 1
+            islem += 1
+            kazanan += g > 0 ? 1 : 0
+            kasa *= 1 + g
+            label.new(bar_index, high, (g > 0 ? "+" : "") + str.tostring(g * 100, "#.#") + "%", style = label.style_none, yloc = yloc.abovebar, textcolor = g > 0 ? #2DD4BF : #F87171, size = size.small, tooltip = not tut ? "trend ya da endeks bozuldu" : "izleyen stop")
+    else if yeniDurum and (not hacimSart or volume > va) and (not ortSart or close > s50) and time >= baslat
+        al := true
+        poz := true
+        alis := close
+        zirve := close
+
+// ═════════ GÖRÜNÜM ═════════
+mavi = color.rgb(59, 130, 246)
+gri  = color.rgb(140, 145, 155)
+plot(at, "AlphaTrend", poz ? mavi : color.new(gri, 40), 2)
+plot(stopGoster and poz ? zirve - izKat * atr14 : na, "İzleyen stop", color.new(#FB923C, 30), 1, plot.style_linebr)
+plotshape(al, "AL", shape.triangleup, location.belowbar, mavi, size = size.tiny)
+plotshape(sat, "SAT", shape.triangledown, location.abovebar, gri, size = size.tiny)
+
+var table tb = table.new(position.top_right, 2, 6, bgcolor = color.new(chart.bg_color, 15), frame_color = color.new(color.gray, 75), frame_width = 1)
+if barstate.islast and tabloAcik
+    basliklar = array.from("Durum", "Alış", "Stop", "İşlem", "Kazanma", "Getiri")
+    degerler = array.from(poz ? "pozisyonda" : "bekliyor", poz ? str.tostring(alis, format.mintick) : "–", poz ? str.tostring(zirve - izKat * atr14, format.mintick) : "–", str.tostring(islem), islem > 0 ? str.tostring(100.0 * kazanan / islem, "#") + "%" : "–", str.tostring((kasa - 1) * 100, "#") + "%")
+    for i = 0 to 5
+        table.cell(tb, 0, i, basliklar.get(i), text_color = color.gray, text_size = size.small, text_halign = text.align_left)
+        table.cell(tb, 1, i, degerler.get(i), text_color = chart.fg_color, text_size = size.small, text_halign = text.align_right)
+
+alertcondition(al, "AL", "AlphaTrend 2: {{ticker}} alış sinyali")
+alertcondition(sat, "SAT", "AlphaTrend 2: {{ticker}} satış sinyali")

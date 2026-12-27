@@ -12,9 +12,9 @@ gR = "RSI30 stratejisi"
 rOn = input.bool(true, "RSI30 açık", group = gR)
 rSev = input.float(30, "RSI yukarı kesme seviyesi", step = 1, group = gR)
 rTp = input.float(2.0, "Kâr al (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gR)
-rBb = input.bool(false, "Bollinger üst bandı daha yakınsa onu hedefle", group = gR)
-rBbAlt = input.string("ATR hedefine dön", "Bant alışın altına inerse", options = ["ATR hedefine dön", "Başabaşta sat", "Bandı takip et"], group = gR)
-rSlTip = input.string("ATR", "Zarar kes tipi (kapanışta)", options = ["ATR", "Yüzde", "Yok"], group = gR)
+rBb = input.bool(true, "Bollinger üst bandı daha yakınsa onu hedefle", group = gR)
+rBbAlt = input.string("Bandı takip et", "Bant alışın altına inerse", options = ["ATR hedefine dön", "Başabaşta sat", "Bandı takip et"], group = gR)
+rSlTip = input.string("Yok", "Zarar kes tipi (kapanışta)", options = ["ATR", "Yüzde", "Yok"], group = gR)
 rSlAtr = input.float(3.0, "Zarar kes (ATR)", step = 0.5, minval = 0.5, group = gR)
 rSlYuz = input.float(5.0, "Zarar kes (%)", step = 0.5, minval = 0.5, group = gR)
 rRenk = input.color(#A78BFA, "Renk", group = gR)
@@ -27,9 +27,10 @@ tEndeks = input.bool(true, "XU100 SMA50 üstünde olsun", group = gT)
 tTp = input.float(3.0, "Kâr al (ATR, 0 = kapalı)", step = 0.5, minval = 0, group = gT)
 tBb = input.bool(false, "Bollinger üst bandı daha yakınsa onu hedefle", group = gT)
 tBbAlt = input.string("ATR hedefine dön", "Bant alışın altına inerse", options = ["ATR hedefine dön", "Başabaşta sat", "Bandı takip et"], group = gT)
-tSlTip = input.string("ATR", "Zarar kes tipi (kapanışta)", options = ["ATR", "Yüzde", "Yok"], group = gT)
+tSlTip = input.string("Yok", "Zarar kes tipi (kapanışta)", options = ["ATR", "Yüzde", "Yok"], group = gT)
 tSlAtr = input.float(1.5, "Zarar kes (ATR)", step = 0.5, minval = 0.5, group = gT)
 tSlYuz = input.float(5.0, "Zarar kes (%)", step = 0.5, minval = 0.5, group = gT)
+tEndeksCik = input.bool(true, "XU100 SMA50 altına inerse sat", group = gT)
 tMaxGun = input.int(30, "En fazla tutma (işlem günü, 0 = sınırsız)", minval = 0, group = gT)
 tOrtGoster = input.bool(true, "Ortalamaları göster", group = gT)
 tRenk = input.color(#38BDF8, "Renk", group = gT)
@@ -62,7 +63,7 @@ type Poz
     int kazanan = 0
     float kasa = 1.0
 
-isle(Poz p, bool al, string ad, float tp, bool bb, string bbAlt, string slTip, float slAtr, float slYuz, int maxGun, float atrDeger, float ust, color renk) =>
+isle(Poz p, bool al, string ad, float tp, bool bb, string bbAlt, string slTip, float slAtr, float slYuz, int maxGun, bool endeksCik, float atrDeger, float ust, color renk) =>
     bool yeni = false
     if p.acik
         p.hedef := p.atrHedef
@@ -78,6 +79,9 @@ isle(Poz p, bool al, string ad, float tp, bool bb, string bbAlt, string slTip, f
             else if not na(p.stop) and close <= p.stop
                 satis := close
                 neden := "zarar kes"
+            else if endeksCik
+                satis := close
+                neden := "endeks SMA50 altında"
             else if maxGun > 0 and bar_index - p.giris >= maxGun
                 satis := close
                 neden := "süre doldu"
@@ -103,8 +107,8 @@ isle(Poz p, bool al, string ad, float tp, bool bb, string bbAlt, string slTip, f
 
 var Poz r = Poz.new()
 var Poz t = Poz.new()
-rYeni = isle(r, rAl, "RSI", rTp, rBb, rBbAlt, rSlTip, rSlAtr, rSlYuz, 0, atr, bbUst, rRenk)
-tYeni = isle(t, tAl, "T2", tTp, tBb, tBbAlt, tSlTip, tSlAtr, tSlYuz, tMaxGun, atr, bbUst, tRenk)
+rYeni = isle(r, rAl, "RSI", rTp, rBb, rBbAlt, rSlTip, rSlAtr, rSlYuz, 0, false, atr, bbUst, rRenk)
+tYeni = isle(t, tAl, "T2", tTp, tBb, tBbAlt, tSlTip, tSlAtr, tSlYuz, tMaxGun, tEndeksCik and not endeksUstte, atr, bbUst, tRenk)
 
 // ═════════ GÖRÜNÜM ═════════
 plot(tOn and tOrtGoster ? sHizli : na, "Hızlı ortalama", color.new(tRenk, 55))
