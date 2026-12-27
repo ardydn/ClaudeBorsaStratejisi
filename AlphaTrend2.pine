@@ -46,22 +46,22 @@ var float kasa = 1.0
 bool al = false
 bool sat = false
 
-if barstate.isconfirmed
-    if poz
-        zirve := math.max(zirve, close)
-        if not tut or close < zirve - izKat * atr14
-            sat := true
-            poz := false
-            float g = close / alis - 1
-            islem += 1
-            kazanan += g > 0 ? 1 : 0
-            kasa *= 1 + g
-            label.new(bar_index, high, (g > 0 ? "+" : "") + str.tostring(g * 100, "#.#") + "%", style = label.style_none, yloc = yloc.abovebar, textcolor = g > 0 ? #2DD4BF : #F87171, size = size.small, tooltip = not tut ? "trend ya da endeks bozuldu" : "izleyen stop")
-    else if yeniDurum and (not hacimSart or volume > va) and (not ortSart or close > s50) and time >= baslat
-        al := true
-        poz := true
-        alis := close
-        zirve := close
+// Gün içinde de görünür (kapanışa yakın alabilmek için); kapanışta kesinleşir
+if poz
+    zirve := math.max(zirve, close)
+    if not tut or close < zirve - izKat * atr14
+        sat := true
+        poz := false
+        float g = close / alis - 1
+        islem += 1
+        kazanan += g > 0 ? 1 : 0
+        kasa *= 1 + g
+        label.new(bar_index, high, (g > 0 ? "+" : "") + str.tostring(g * 100, "#.#") + "%", style = label.style_none, yloc = yloc.abovebar, textcolor = g > 0 ? #2DD4BF : #F87171, size = size.small, tooltip = not tut ? "trend ya da endeks bozuldu" : "izleyen stop")
+else if yeniDurum and (not hacimSart or volume > va) and (not ortSart or close > s50) and time >= baslat
+    al := true
+    poz := true
+    alis := close
+    zirve := close
 
 // ═════════ GÖRÜNÜM ═════════
 mavi = color.rgb(59, 130, 246)
