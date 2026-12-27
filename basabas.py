@@ -74,31 +74,37 @@ def portfoy(S, puan, ex, t0, t1):
     return (e[-1] ** (250 / len(e)) - 1) * 100, (e / np.maximum.accumulate(np.maximum(e, 1)) - 1).min() * 100
 
 
-rng = np.random.default_rng(0)
-RAST = [rng.random(C.shape) for _ in range(20)]
-for ad, sig in SIG.items():
-    S = sig & evren & ~tv & ~np.isnan(a)
-    print(f"\n{ad}: mod N | dönem: işlem başı ort%/kazanma%/başabaşta çıkan% ; portföy yıllık,düşüş ; rastgele sıra yıllık,düşüş")
-    for mod, N in [("-", 0)] + [(m, n) for m in "AB" for n in (1, 2, 3, 5, 7, 10, 15, 20) if not (ad == "T4" and n >= 15)]:
-        memo = {}
 
-        def ex(t, j):
-            if (t, j) not in memo:
-                memo[t, j] = cikis(t, j, AYAR[ad], N, mod)
-            return memo[t, j]
+def main():
+    rng = np.random.default_rng(0)
+    RAST = [rng.random(C.shape) for _ in range(20)]
+    for ad, sig in SIG.items():
+        S = sig & evren & ~tv & ~np.isnan(a)
+        print(f"\n{ad}: mod N | dönem: işlem başı ort%/kazanma%/başabaşta çıkan% ; portföy yıllık,düşüş ; rastgele sıra yıllık,düşüş")
+        for mod, N in [("-", 0)] + [(m, n) for m in "AB" for n in (1, 2, 3, 5, 7, 10, 15, 20) if not (ad == "T4" and n >= 15)]:
+            memo = {}
 
-        out = f"{mod}{N:<3d}"
-        for n, x, y in D:
-            # tüm sinyaller (hisse başına üst üste binmeden), sıralama şansından bağımsız
-            g = []
-            for j in np.flatnonzero(S[x:y].any(0)):
-                son = -1
-                for t in np.flatnonzero(S[x:y, j]) + x:
-                    if t > son:
-                        son, px = ex(t, j)
-                        g.append(px / c[t, j] - 1)
-            g = np.array(g)
-            p = portfoy(S, PUAN[ad], ex, x, y)
-            r = np.median([portfoy(S, q, ex, x, y) for q in RAST], axis=0)
-            out += f"| {g.mean()*100:.1f}/{(g>0).mean()*100:.0f}/{(np.abs(g)<.005).mean()*100:.0f} ; {p[0]:.0f},{p[1]:.0f} ; {r[0]:.0f},{r[1]:.0f} "
-        print(out, flush=True)
+            def ex(t, j):
+                if (t, j) not in memo:
+                    memo[t, j] = cikis(t, j, AYAR[ad], N, mod)
+                return memo[t, j]
+
+            out = f"{mod}{N:<3d}"
+            for n, x, y in D:
+                # tüm sinyaller (hisse başına üst üste binmeden), sıralama şansından bağımsız
+                g = []
+                for j in np.flatnonzero(S[x:y].any(0)):
+                    son = -1
+                    for t in np.flatnonzero(S[x:y, j]) + x:
+                        if t > son:
+                            son, px = ex(t, j)
+                            g.append(px / c[t, j] - 1)
+                g = np.array(g)
+                p = portfoy(S, PUAN[ad], ex, x, y)
+                r = np.median([portfoy(S, q, ex, x, y) for q in RAST], axis=0)
+                out += f"| {g.mean()*100:.1f}/{(g>0).mean()*100:.0f}/{(np.abs(g)<.005).mean()*100:.0f} ; {p[0]:.0f},{p[1]:.0f} ; {r[0]:.0f},{r[1]:.0f} "
+            print(out, flush=True)
+
+
+if __name__ == "__main__":
+    main()
