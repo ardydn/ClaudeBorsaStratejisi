@@ -1,27 +1,25 @@
-name: KAP yoklama
+name: KAP indir
 on:
   workflow_dispatch:
   push:
-    paths: ["kap_yokla.py", ".github/workflows/kap.yml"]
+    paths: ["kap_indir.py", ".github/workflows/kap.yml"]
 permissions:
   contents: write
 jobs:
   indir:
-    # TradingView verisi herkese açık repoya yazılmasın
-    if: github.event.repository.private
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install httpx
-      - run: mkdir -p data && python kap_yokla.py
+      - run: mkdir -p data && python kap_indir.py
       - name: Veriyi kaydet
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add data
-          git commit -m "KAP yoklama sonucu" || exit 0
+          git commit -m "KAP bildirim geçmişi" || exit 0
           git push
