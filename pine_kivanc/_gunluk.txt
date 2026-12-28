@@ -1,3 +1,10 @@
-sayfa 1 200 181893 yeni 0
+sayfa 1 200 181896 yeni 0
+ANAHTAR /script/ 0 []
+ANAHTAR script_id 0 []
+ANAHTAR scriptId 0 []
+ANAHTAR chart_url 0 []
+ANAHTAR PUB 1 ['X":1.0,"broker_PHILLIPCAPITAL_TR":1.0,"broker_PHILLIPNOVA":1.0,"plus500_oauth_authorization":1.0,"broker_PLUS500US":1.0,"broker_PRIMEXBT":1.0,"broker_PUBLICCOM":1.0,"publiccom_request_server_logger":1.0,"broker_PURPLETRADING":1.0,"broker_QUESTRADE":1.0,"broker_RAVABURSATIL":1.0,"broker_RIYADCAPITAL"']
+ANAHTAR is_script 0 []
+ANAHTAR captcha 1 ['django_symbols_lists_db":0.25,"timeout_django_minds_db":0.05,"timeout_django_logging_db":0.25,"disable_services_monitor_metrics":1.0,"enable_signin_recaptcha":1.0,"enable_idea_spamdetectorml":1.0,"enable_idea_spamdetectorml_comments":1.0,"enable_minds_spamdetectorml":1.0,"backend-connections-in-toke']
 toplam script linki 0
 indirilen 0 alınamayan 0

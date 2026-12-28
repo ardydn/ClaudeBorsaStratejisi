@@ -3,7 +3,7 @@
 <html lang="en" dir="ltr" class="is-not-authenticated is-not-pro  theme-light"
  data-theme="light">
 <head><meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">	<script nonce="NBAb1W8sFBc1fIk5BH3aMQ==">window.initData = {};</script><title>KivancOzbilgic — Trading Ideas and Scripts — TradingView</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">	<script nonce="UxAu/4sMp7BfyPOU50L14g==">window.initData = {};</script><title>KivancOzbilgic — Trading Ideas and Scripts — TradingView</title>
 <!-- { block promo_footer_css_bundle } -->
 				<!-- { render_css_bundle('promo_footer') } -->
 		<link crossorigin="anonymous" href="https://static.tradingview.com/static/bundles/74015.bb9f7dd81ce0e7787887.css" rel="stylesheet" type="text/css"/>
