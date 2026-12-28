@@ -1,1 +1,401 @@
-[]
+[
+ {
+  "ad": "ICHIMOKU Kinko Hyo by KIVANC fr3762",
+  "pid": "PUB;9WaSBuAWdo1ChNLmHEEEKNxT8OuAvF6L",
+  "dosya": "ICHIMOKU-Kinko-Hyo-by-KIVANC-fr3762_000.pine",
+  "begeni": 5595,
+  "erisim": 1
+ },
+ {
+  "ad": "AWESOME OSCILLATOR V2 by KIVANCfr3762",
+  "pid": "PUB;UJWvPYCqApvBgnoQfodBkQYDLTEYWiTx",
+  "dosya": "AWESOME-OSCILLATOR-V2-by-KIVANCfr3762_001.pine",
+  "begeni": 4432,
+  "erisim": 1
+ },
+ {
+  "ad": "Heikin Ashi Smoothed (yasinipek) by KIVANC fr3762",
+  "pid": "PUB;QjyWh1QxTh6Os9RYmDzGq92cYdaJCglC",
+  "dosya": "Heikin-Ashi-Smoothed-yasinipek-by-KIVANC-fr3762_002.pine",
+  "begeni": 3749,
+  "erisim": 1
+ },
+ {
+  "ad": "TrendStop by mavilim0732 and KIVANC fr3762",
+  "pid": "PUB;i9PS7eE4fjniKiOdVn8HzUNFeVw8t6rj",
+  "dosya": "TrendStop-by-mavilim0732-and-KIVANC-fr3762_003.pine",
+  "begeni": 3542,
+  "erisim": 1
+ },
+ {
+  "ad": "FIBONACCI BANDS by KIVANCfr3762",
+  "pid": "PUB;IhKhqlD4p0SOnFIzgVZRWhWVzSLqROmG",
+  "dosya": "FIBONACCI-BANDS-by-KIVANCfr3762_004.pine",
+  "begeni": 2779,
+  "erisim": 1
+ },
+ {
+  "ad": "WILDER'S Moving Average by fr3762 KIVANC",
+  "pid": "PUB;8IUrbvuYMvbxNIBQ4l5eKHN7v4og9323",
+  "dosya": "WILDER-S-Moving-Average-by-fr3762-KIVANC_005.pine",
+  "begeni": 1960,
+  "erisim": 1
+ },
+ {
+  "ad": "Wave Period Oscillator by KIVANC fr3762",
+  "pid": "PUB;9ndMB3iVXSwp4fQ8eDS7DC2F0eAV4phs",
+  "dosya": "Wave-Period-Oscillator-by-KIVANC-fr3762_006.pine",
+  "begeni": 1799,
+  "erisim": 1
+ },
+ {
+  "ad": "Moving Average Percent Difference by KIVANC fr3762",
+  "pid": "PUB;N3IIwZVZpdPTVtnbjCnJTBuQ534WxGyn",
+  "dosya": "Moving-Average-Percent-Difference-by-KIVANC-fr3762_007.pine",
+  "begeni": 1753,
+  "erisim": 1
+ },
+ {
+  "ad": "Moving Average Delta Indicator by KIVANC fr3762",
+  "pid": "PUB;akxQs6JSAZCrTOu2VfG5Dr93rFQQec0Q",
+  "dosya": "Moving-Average-Delta-Indicator-by-KIVANC-fr3762_008.pine",
+  "begeni": 1710,
+  "erisim": 1
+ },
+ {
+  "ad": "Center of Gravity Oscillator - Ehlers by KIVANC fr3762",
+  "pid": "PUB;tl2JQNVbMitTm3iHPr9rjBU648Ju7Jky",
+  "dosya": "Center-of-Gravity-Oscillator---Ehlers-by-KIVANC-fr3762_009.pine",
+  "begeni": 1677,
+  "erisim": 1
+ },
+ {
+  "ad": "SuperTrend",
+  "pid": "PUB;VfOPXWDHDPhORvJYRTcuHOyeqpOcRR45",
+  "dosya": "SuperTrend_010.pine",
+  "begeni": 88414,
+  "erisim": 1
+ },
+ {
+  "ad": "SuperTrend STRATEGY",
+  "pid": "PUB;rcRbtoBiKGtjZq96XWjZtnEs2k2dBWaj",
+  "dosya": "SuperTrend-STRATEGY_011.pine",
+  "begeni": 26192,
+  "erisim": 1
+ },
+ {
+  "ad": "SuperTrend EXPLORER / SCREENER",
+  "pid": "PUB;V4MsmtCeKst4Jd2u5Umd2lVonBlJJH18",
+  "dosya": "SuperTrend-EXPLORER-SCREENER_012.pine",
+  "begeni": 16871,
+  "erisim": 1
+ },
+ {
+  "ad": "AlphaTrend",
+  "pid": "PUB;a6b9fdb570244e3db61b0e74ddbba94f",
+  "dosya": "AlphaTrend_013.pine",
+  "begeni": 30646,
+  "erisim": 1
+ },
+ {
+  "ad": "AlphaTrend - Screener",
+  "pid": "PUB;31541b6c62434344b1c6b67359d0b346",
+  "dosya": "AlphaTrend---Screener_014.pine",
+  "begeni": 8844,
+  "erisim": 1
+ },
+ {
+  "ad": "AlphaTrend Strategy",
+  "pid": "PUB;5c59f45a445140a78edb61d9692ab2e5",
+  "dosya": "AlphaTrend-Strategy_015.pine",
+  "begeni": 7334,
+  "erisim": 1
+ },
+ {
+  "ad": "MOST + Moving Average Screener",
+  "pid": "PUB;d7d9ae53499245939c80de4914ff836c",
+  "dosya": "MOST-Moving-Average-Screener_016.pine",
+  "begeni": 6787,
+  "erisim": 1
+ },
+ {
+  "ad": "MOST on RSI",
+  "pid": "PUB;87e66101c13e4056a7048fbc1f49c3c3",
+  "dosya": "MOST-on-RSI_017.pine",
+  "begeni": 6753,
+  "erisim": 1
+ },
+ {
+  "ad": "Optimized Trend Tracker",
+  "pid": "PUB;NBOLc1UjIKuxR1GvpdezORPeqIhY7FpU",
+  "dosya": "Optimized-Trend-Tracker_018.pine",
+  "begeni": 23140,
+  "erisim": 1
+ },
+ {
+  "ad": "Stochastic OTT",
+  "pid": "PUB;AipTVA0rcVre8qXWbAIiwdiPvTNKXz5I",
+  "dosya": "Stochastic-OTT_019.pine",
+  "begeni": 13354,
+  "erisim": 1
+ },
+ {
+  "ad": "HIGH and LOW Optimized Trend Tracker HOTT LOTT",
+  "pid": "PUB;67ded0a0999d434b943d801eceb9c0a0",
+  "dosya": "HIGH-and-LOW-Optimized-Trend-Tracker-HOTT-LOTT_020.pine",
+  "begeni": 9790,
+  "erisim": 1
+ },
+ {
+  "ad": "Optimized Trend Tracker Oscillator OTTO",
+  "pid": "PUB;46a144799e314a62b0d926f03c64209f",
+  "dosya": "Optimized-Trend-Tracker-Oscillator-OTTO_021.pine",
+  "begeni": 8197,
+  "erisim": 1
+ },
+ {
+  "ad": "Optimized Trend Tracker Bands",
+  "pid": "PUB;gB8ai4mV21OX0TGmfQftgF6E9jPxasCN",
+  "dosya": "Optimized-Trend-Tracker-Bands_022.pine",
+  "begeni": 7361,
+  "erisim": 1
+ },
+ {
+  "ad": "Optimized Trend Tracker STRATEGY & SCREENER",
+  "pid": "PUB;ZhWiFvtpwEdOcFNXdkSpkRMy3Wub8BG8",
+  "dosya": "Optimized-Trend-Tracker-STRATEGY-SCREENER_023.pine",
+  "begeni": 6914,
+  "erisim": 1
+ },
+ {
+  "ad": "Bollinger OTT Spread",
+  "pid": "PUB;87468def4fc64b0c867c06e7351e9c97",
+  "dosya": "Bollinger-OTT-Spread_024.pine",
+  "begeni": 2276,
+  "erisim": 1
+ },
+ {
+  "ad": "Multiple OTT",
+  "pid": "PUB;678fcdfb8a22493a878e13836b7aa773",
+  "dosya": "Multiple-OTT_025.pine",
+  "begeni": 2103,
+  "erisim": 1
+ },
+ {
+  "ad": "Profit Maximizer PMax",
+  "pid": "PUB;ps6kWkOWqLJPZhvTAj2ORDYjN1ewE9gA",
+  "dosya": "Profit-Maximizer-PMax_026.pine",
+  "begeni": 19909,
+  "erisim": 1
+ },
+ {
+  "ad": "PMax Explorer STRATEGY & SCREENER",
+  "pid": "PUB;jN9HBNhynFqGOf4KrVcu2d0TU9g0jvGR",
+  "dosya": "PMax-Explorer-STRATEGY-SCREENER_027.pine",
+  "begeni": 17506,
+  "erisim": 1
+ },
+ {
+  "ad": "PMax on RSI with Tillson T3",
+  "pid": "PUB;LboMsiIU9dZGdtUOdUYJgT1B4qttLo1p",
+  "dosya": "PMax-on-RSI-with-Tillson-T3_028.pine",
+  "begeni": 10520,
+  "erisim": 1
+ },
+ {
+  "ad": "Twin Optimized Trend Tracker Strategy TOTT",
+  "pid": "PUB;OT51QCwJZ38IpOqLLyXRpyb6FlLJaZfw",
+  "dosya": "Twin-Optimized-Trend-Tracker-Strategy-TOTT_029.pine",
+  "begeni": 8902,
+  "erisim": 1
+ },
+ {
+  "ad": "Trend Magic",
+  "pid": "PUB;EYoBh8UoRIpyF7mumKB46NFLva14Qprl",
+  "dosya": "Trend-Magic_030.pine",
+  "begeni": 10447,
+  "erisim": 1
+ },
+ {
+  "ad": "Tillson T3 Moving Average by KIVANÇ fr3762",
+  "pid": "PUB;FKsebHlGHWYjAqpdh4XO0fftJlN9drkC",
+  "dosya": "Tillson-T3-Moving-Average-by-KIVAN-fr3762_031.pine",
+  "begeni": 8681,
+  "erisim": 1
+ },
+ {
+  "ad": "Tillson T3 Moving Average - Screener",
+  "pid": "PUB;de6e5fd1c8584365882cd111dd5d0d4b",
+  "dosya": "Tillson-T3-Moving-Average---Screener_032.pine",
+  "begeni": 3292,
+  "erisim": 1
+ },
+ {
+  "ad": "Tillson T3 Moving Average MTF",
+  "pid": "PUB;QMI4bZXzoYjnnULk5nLUm07EjYWkY1o3",
+  "dosya": "Tillson-T3-Moving-Average-MTF_033.pine",
+  "begeni": 2020,
+  "erisim": 1
+ },
+ {
+  "ad": "Variable Index Dynamic Average VIDYA",
+  "pid": "PUB;ZcAil2jAtfEFgXgAgjvGY7KBb0hmZmUj",
+  "dosya": "Variable-Index-Dynamic-Average-VIDYA_034.pine",
+  "begeni": 3716,
+  "erisim": 1
+ },
+ {
+  "ad": "Twin Range Filter Visualized",
+  "pid": "PUB;653309fe1a2b4801806e8bc9845e0f0f",
+  "dosya": "Twin-Range-Filter-Visualized_035.pine",
+  "begeni": 6406,
+  "erisim": 1
+ },
+ {
+  "ad": "Chandelier Exit V2 by fr3762 KIVANÇ",
+  "pid": "PUB;V3Csi0NOKObgpIaKUlHjUr2WOtvVKHEa",
+  "dosya": "Chandelier-Exit-V2-by-fr3762-KIVAN-_036.pine",
+  "begeni": 1764,
+  "erisim": 1
+ },
+ {
+  "ad": "Chandelier Exit by fr3762 KIVANÇ",
+  "pid": "PUB;KTIlnUDPuhJNopN0qUDSLttdw5BHIMBV",
+  "dosya": "Chandelier-Exit-by-fr3762-KIVAN-_037.pine",
+  "begeni": 1085,
+  "erisim": 1
+ },
+ {
+  "ad": "Follow Line",
+  "pid": "PUB;5bbf8bb93a8b4e26a61bd90aa27d2b13",
+  "dosya": "Follow-Line_038.pine",
+  "begeni": 7983,
+  "erisim": 1
+ },
+ {
+  "ad": "Inverse Fisher Transform on SMI (Stochastic Momentum Index)",
+  "pid": "PUB;cdFL0cFlRpLlkc5dokznaHKJbNi3XZ1D",
+  "dosya": "Inverse-Fisher-Transform-on-SMI-Stochastic-Momentum-Index-_039.pine",
+  "begeni": 3078,
+  "erisim": 1
+ },
+ {
+  "ad": "Laguerre RSI",
+  "pid": "PUB;D6OTtB0QrCLQ1qLMQu9jnJ2GsvnujI5u",
+  "dosya": "Laguerre-RSI_040.pine",
+  "begeni": 8946,
+  "erisim": 1
+ },
+ {
+  "ad": "Inverse Fisher Transform COMBO STO+RSI+CCIv2  by KIVANÇ fr3762",
+  "pid": "PUB;Rqdp03MbmWEyKsKM4r8arBNYtMK6v5Ng",
+  "dosya": "Inverse-Fisher-Transform-COMBO-STO-RSI-CCIv2-by-KIVAN-fr3762_041.pine",
+  "begeni": 6429,
+  "erisim": 1
+ },
+ {
+  "ad": "MACD ReLoaded STRATEGY",
+  "pid": "PUB;5842955c53aa47e584f110fddb5d7141",
+  "dosya": "MACD-ReLoaded-STRATEGY_042.pine",
+  "begeni": 7705,
+  "erisim": 1
+ },
+ {
+  "ad": "MACD ReLoaded",
+  "pid": "PUB;40ca74411f804189ac21e4982b80a3cf",
+  "dosya": "MACD-ReLoaded_043.pine",
+  "begeni": 6913,
+  "erisim": 1
+ },
+ {
+  "ad": "Super Smoothed MACD for CRYPTO by KIVANÇ fr3762",
+  "pid": "PUB;jgjLtjU91UloL999u468LcAZyG33FES7",
+  "dosya": "Super-Smoothed-MACD-for-CRYPTO-by-KIVAN-fr3762_044.pine",
+  "begeni": 5876,
+  "erisim": 1
+ },
+ {
+  "ad": "VOLUME WEIGHTED MACD V2 VWMACDV2 BY KIVANÇ fr3762",
+  "pid": "PUB;6ngCjvsC6XYNVq7O1GskmUZbrbbu9YlK",
+  "dosya": "VOLUME-WEIGHTED-MACD-V2-VWMACDV2-BY-KIVAN-fr3762_045.pine",
+  "begeni": 5872,
+  "erisim": 1
+ },
+ {
+  "ad": "MACDAS",
+  "pid": "PUB;wXlbRMfERyzw8HlnOQot6ojNlfa3IYSB",
+  "dosya": "MACDAS_046.pine",
+  "begeni": 5012,
+  "erisim": 1
+ },
+ {
+  "ad": "Average Directional Movement Index Rating ADXR by KIVANÇ fr3762",
+  "pid": "PUB;QjJeylB3nibLktbjRaZRlIe8Fpsd43ME",
+  "dosya": "Average-Directional-Movement-Index-Rating-ADXR-by-KIVAN-fr37_047.pine",
+  "begeni": 1400,
+  "erisim": 1
+ },
+ {
+  "ad": "Bollinger Bands MTF",
+  "pid": "PUB;BpKWEC40S9I0EUagXPY2PtdrI0WIq95K",
+  "dosya": "Bollinger-Bands-MTF_048.pine",
+  "begeni": 2152,
+  "erisim": 1
+ },
+ {
+  "ad": "ICHIMOKU MTF",
+  "pid": "PUB;fwnetyxtveUg4DDjbj6h9loVDqhzCsLl",
+  "dosya": "ICHIMOKU-MTF_049.pine",
+  "begeni": 2747,
+  "erisim": 1
+ },
+ {
+  "ad": "Volume Based Coloured Bars",
+  "pid": "PUB;kg7MmIjqn2hX5a83iNpQYkTLeFLk2USD",
+  "dosya": "Volume-Based-Coloured-Bars_050.pine",
+  "begeni": 7871,
+  "erisim": 1
+ },
+ {
+  "ad": "Double HULL Moving Average",
+  "pid": "PUB;bjRKJFO907e9Eq7AwvNC9Uh08uZTmWd6",
+  "dosya": "Double-HULL-Moving-Average_051.pine",
+  "begeni": 2123,
+  "erisim": 1
+ },
+ {
+  "ad": "Zero Lag EMA v2 by KIVANÇ fr3762",
+  "pid": "PUB;sNmyeR5dIiM7B5La7VlmLSRPbsl15nSJ",
+  "dosya": "Zero-Lag-EMA-v2-by-KIVAN-fr3762_052.pine",
+  "begeni": 2715,
+  "erisim": 1
+ },
+ {
+  "ad": "Squeeze Momentum Indicator [LazyBear] Version2 by KıvanÇ fr3762",
+  "pid": "PUB;MKFRAehs5kfFnVG7m6oBVDLKARuKjrq9",
+  "dosya": "Squeeze-Momentum-Indicator-LazyBear-Version2-by-K-van-fr3762_053.pine",
+  "begeni": 6748,
+  "erisim": 1
+ },
+ {
+  "ad": "Average Sentiment Oscillator",
+  "pid": "PUB;wQp1Q1Nvojs1mGEVwXfcPtgc0pdCwVRz",
+  "dosya": "Average-Sentiment-Oscillator_054.pine",
+  "begeni": 7574,
+  "erisim": 1
+ },
+ {
+  "ad": "Forecast Oscillator",
+  "pid": "PUB;67dAB8R4WkpTqPYvMMPalA6jFlCXifKZ",
+  "dosya": "Forecast-Oscillator_055.pine",
+  "begeni": 5828,
+  "erisim": 1
+ },
+ {
+  "ad": "Turtle Trade Channels Indicator TUTCI",
+  "pid": "PUB;bJJwSZT5xjKcB1DSFtN3hXQfdb4sEoAu",
+  "dosya": "Turtle-Trade-Channels-Indicator-TUTCI_056.pine",
+  "begeni": 20546,
+  "erisim": 1
+ }
+]
