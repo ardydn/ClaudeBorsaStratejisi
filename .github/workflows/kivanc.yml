@@ -1,0 +1,25 @@
+name: Kivanc kodlari indir
+on:
+  workflow_dispatch:
+  push:
+    paths: ["kivanc_indir.py", ".github/workflows/kivanc.yml"]
+permissions:
+  contents: write
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - run: python kivanc_indir.py
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add pine_kivanc
+          git commit -m "Kıvanç Özbilgiç açık kaynak kodları" || exit 0
+          git push
