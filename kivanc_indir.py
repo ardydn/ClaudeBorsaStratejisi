@@ -24,6 +24,10 @@ for s in range(1, 9):
             linkler[k] = ad.strip("-")
     log("sayfa", s, r.status_code, len(r.text), "yeni", len(set(yeni)))
     if s == 1:
+        for anahtar in ("/script/", "script_id", "scriptId", "chart_url", "PUB", "is_script", "captcha"):
+            yer = [m.start() for m in re.finditer(re.escape(anahtar), r.text)]
+            log("ANAHTAR", anahtar, len(yer), [r.text[max(0, i - 150):i + 150] for i in yer[:2]])
+    if s == 1:
         open("pine_kivanc/_sayfa1_ornek.txt", "w").write(r.text[:3000] + "\n...\n" + "\n".join(sorted(set(re.findall(r'(?:scriptIdPart|script_id_part|PUB[;%]3?B?)[^,]{0,60}', r.text)))[:40]))
     if r.status_code != 200 or not yeni:
         break
